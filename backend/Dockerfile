@@ -16,9 +16,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
-RUN useradd --create-home --uid 10001 cairn && mkdir -p /app/data && chown -R cairn /app/data
-USER cairn
+RUN useradd --create-home --uid 10001 fencekeep && mkdir -p /app/data && chown -R fencekeep /app/data
+USER fencekeep
 
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["uvicorn", "cairn.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+CMD ["uvicorn", "fencekeep.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

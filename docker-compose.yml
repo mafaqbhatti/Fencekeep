@@ -1,4 +1,4 @@
-name: cairn
+name: fencekeep
 
 services:
   falkordb:
@@ -24,15 +24,15 @@ services:
       - path: .env
         required: false
     environment:
-      CAIRN_FALKORDB_HOST: falkordb
-      CAIRN_FALKORDB_PORT: "6379"
-      CAIRN_DATA_DIR: /app/data
-      CAIRN_CORS_ORIGINS: "http://localhost:5173,http://localhost:8080"
+      FENCEKEEP_FALKORDB_HOST: falkordb
+      FENCEKEEP_FALKORDB_PORT: "6379"
+      FENCEKEEP_DATA_DIR: /app/data
+      FENCEKEEP_CORS_ORIGINS: "http://localhost:5173,http://localhost:8080"
     ports:
       - "8000:8000"
     volumes:
       - ./data:/app/data
-      - ./demo:/app/demo:ro               # reproducible demo snapshot (`cairn demo`)
+      - ./demo:/app/demo:ro               # reproducible demo snapshot (`fencekeep demo`)
       - ./workspaces:/app/workspaces:ro   # sample company exports (Orbiton)
     depends_on:
       falkordb:

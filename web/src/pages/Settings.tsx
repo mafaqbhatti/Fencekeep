@@ -38,10 +38,10 @@ export function SettingsPage({ health, workspace }: { health: Health | null; wor
       .finally(() => setStarting(false))
   }
 
-  const isGithubWorkspace = !workspace || workspace.graph === (health?.graph ?? 'cairn')
+  const isGithubWorkspace = !workspace || workspace.graph === (health?.graph ?? 'fencekeep')
   const mcp = `{
   "mcpServers": {
-    "cairn": { "command": "uv", "args": ["--directory", "<path>/company-brain/backend", "run", "cairn", "mcp"] }
+    "fencekeep": { "command": "uv", "args": ["--directory", "<path>/Fencekeep/backend", "run", "fencekeep", "mcp"] }
   }
 }`
 
@@ -121,12 +121,12 @@ export function SettingsPage({ health, workspace }: { health: Health | null; wor
         ) : (
           <p className="text-sm text-muted">
             This workspace was imported from company exports (Slack, Jira/Linear CSV, docs, org chart). Re-import with{' '}
-            <code className="rounded bg-surface-2 px-1 font-mono text-xs">cairn workspace import &lt;folder&gt;</code>.
+            <code className="rounded bg-surface-2 px-1 font-mono text-xs">fencekeep workspace import &lt;folder&gt;</code>.
           </p>
         )}
       </Card>
 
-      <SectionTitle>Use Cairn from Claude Desktop or Cursor (MCP)</SectionTitle>
+      <SectionTitle>Use Fencekeep from Claude Desktop or Cursor (MCP)</SectionTitle>
       <Card className="p-4">
         <p className="text-sm text-muted">Every graph tool is available over MCP. Add this to your MCP client config:</p>
         <pre className="mt-3 overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs text-fg">{mcp}</pre>

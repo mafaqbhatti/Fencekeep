@@ -1,4 +1,4 @@
-// Generates docs/architecture.svg: a hand-drawn style overview of how Cairn works.
+// Generates docs/architecture.svg: a hand-drawn style overview of how Fencekeep works.
 // Usage: npm i --no-save roughjs@4.6.6 && node docs/diagram.mjs
 import { createRequire } from 'node:module'
 import { writeFileSync } from 'node:fs'
@@ -57,7 +57,7 @@ function edge(x1, y1, x2, y2, label, dy = -5, dx = 0, anchor = 'middle') {
 }
 
 // ---------------------------------------------------------------- title
-text(W / 2, 44, 'Cairn: the company brain that remembers why', { size: 28, weight: 700 })
+text(W / 2, 44, 'Fencekeep: the company brain that remembers why', { size: 28, weight: 700 })
 text(W / 2, 72, 'every answer is a path through a FalkorDB graph, and every reason links to its source', { size: 15, color: '#555' })
 
 // ---------------------------------------------------------------- sources

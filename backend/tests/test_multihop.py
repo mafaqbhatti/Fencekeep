@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from cairn.agent.router import intent_of
-from cairn.agent.tools import Tools, dispatch
-from cairn.config import Settings
-from cairn.graph.client import GraphStore
-from cairn.ingest.loader import build_rows, write_rows
+from fencekeep.agent.router import intent_of
+from fencekeep.agent.tools import Tools, dispatch
+from fencekeep.config import Settings
+from fencekeep.graph.client import GraphStore
+from fencekeep.ingest.loader import build_rows, write_rows
 from tests.fixtures import api_snapshot, client_snapshot
 
 
@@ -41,15 +41,15 @@ def test_multi_hop_questions_get_their_own_route(question: str, intent: str) -> 
 def tools(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Tools]:
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]
-        falkordb_host=os.environ.get("CAIRN_FALKORDB_HOST", "localhost"),
-        falkordb_port=int(os.environ.get("CAIRN_FALKORDB_PORT", "6379")),
-        graph_name=f"cairn_test_{uuid.uuid4().hex[:8]}",
+        falkordb_host=os.environ.get("FENCEKEEP_FALKORDB_HOST", "localhost"),
+        falkordb_port=int(os.environ.get("FENCEKEEP_FALKORDB_PORT", "6379")),
+        graph_name=f"fencekeep_test_{uuid.uuid4().hex[:8]}",
         data_dir=Path(tmp_path_factory.mktemp("data")),
         repos=["acme/api", "acme/client"],
     )
     store = GraphStore(settings)
     if not store.ping():
-        pytest.skip("FalkorDB not reachable; set CAIRN_FALKORDB_PORT")
+        pytest.skip("FalkorDB not reachable; set FENCEKEEP_FALKORDB_PORT")
     write_rows(store, build_rows([api_snapshot(), client_snapshot()]))
     yield Tools(store)
     store.drop()

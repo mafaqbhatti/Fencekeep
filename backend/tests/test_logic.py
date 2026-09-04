@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import pytest
 
-from cairn.agent.loop import Ledger, clean_citations, tool_payload
-from cairn.agent.router import intent_of
-from cairn.agent.tools import Evidence, ToolError, ToolResult, ft_query
-from cairn.derive.expertise import decay, score_activities, size_factor
-from cairn.extract.drift import search_terms
-from cairn.extract.grounding import verify_quote
-from cairn.extract.models import ExtractedDecision, ExtractionResult, QuotedClaim
-from cairn.extract.pipeline import Segment, Thread, ground
+from fencekeep.agent.loop import Ledger, clean_citations, tool_payload
+from fencekeep.agent.router import intent_of
+from fencekeep.agent.tools import Evidence, ToolError, ToolResult, ft_query
+from fencekeep.derive.expertise import decay, score_activities, size_factor
+from fencekeep.extract.drift import search_terms
+from fencekeep.extract.grounding import verify_quote
+from fencekeep.extract.models import ExtractedDecision, ExtractionResult, QuotedClaim
+from fencekeep.extract.pipeline import Segment, Thread, ground
 
 DAY = 86_400_000
 
@@ -55,7 +55,7 @@ def _thread() -> Thread:
 
 
 def test_ground_keeps_verified_claims_and_drops_fabrications() -> None:
-    from cairn.extract.pipeline import Report
+    from fencekeep.extract.pipeline import Report
 
     result = ExtractionResult(
         decisions=[
@@ -182,7 +182,7 @@ def test_malformed_and_grouped_citations_are_normalised() -> None:
 
 
 def test_refs_are_annotated_inline() -> None:
-    from cairn.agent.loop import annotate_refs
+    from fencekeep.agent.loop import annotate_refs
 
     ledger = Ledger()
     ledger.add(Evidence("x#1", "t", "u", "pr"))
@@ -192,7 +192,7 @@ def test_refs_are_annotated_inline() -> None:
 
 
 def test_clean_params_replaces_lone_surrogates() -> None:
-    from cairn.graph.client import clean_params
+    from fencekeep.graph.client import clean_params
 
     broken = "half an emoji " + chr(0xD83D) + " here"
     assert clean_params({"rows": [{"body": broken}]}) == {"rows": [{"body": "half an emoji � here"}]}
@@ -200,7 +200,7 @@ def test_clean_params_replaces_lone_surrogates() -> None:
 
 
 def test_decisions_with_different_numbers_are_not_merged() -> None:
-    from cairn.extract.merge import numbers_conflict
+    from fencekeep.extract.merge import numbers_conflict
 
     assert numbers_conflict("Use Redis with 24h TTL for webhook idempotency", "Extend idempotency key TTL to 7 days")
     assert not numbers_conflict("Move the events pipeline to Amazon MSK", "Adopt AWS MSK for Kafka")
@@ -224,16 +224,16 @@ def test_lenticular_bracket_citations_are_recognised() -> None:
 
 
 def test_eval_scores_replies_as_their_thread_and_reports_judged() -> None:
-    from cairn.evaluation import Question, report_markdown, score
+    from fencekeep.evaluation import Question, report_markdown, score
 
-    q = Question("q1", "incident", "Has this happened before?", {"any_uids": ["ticket:PAY-341"], "all_terms": ["TTL"]}, "PAY-341", "cairn_orbiton")
-    s = score(q, "cairn", "Yes: the TTL had expired.", ["ticket:PAY-341/c1"], 1.0)
-    assert s.passed and s.workspace == "cairn_orbiton"
+    q = Question("q1", "incident", "Has this happened before?", {"any_uids": ["ticket:PAY-341"], "all_terms": ["TTL"]}, "PAY-341", "fencekeep_orbiton")
+    s = score(q, "fencekeep", "Yes: the TTL had expired.", ["ticket:PAY-341/c1"], 1.0)
+    assert s.passed and s.workspace == "fencekeep_orbiton"
     s.judged = True
     other = score(q, "rag", "I don't know.", [], 1.0)
     other.judged = False
     md = report_markdown([s, other], [q], model="nvidia:x", judge_model="cloudflare:y")
-    assert "| **cairn** | **1/1** | **1/1** |" in md and "| **rag** | **0/1** | **0/1** |" in md
+    assert "| **fencekeep** | **1/1** | **1/1** |" in md and "| **rag** | **0/1** | **0/1** |" in md
     assert "✅ / ✅" in md and "❌ / ❌" in md
 
 

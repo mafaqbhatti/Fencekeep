@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cairn.snapshot import pack, unpack
+from fencekeep.snapshot import pack, unpack
 
 
 def test_pack_unpack_roundtrip_is_reproducible(tmp_path: Path) -> None:
@@ -16,7 +16,7 @@ def test_pack_unpack_roundtrip_is_reproducible(tmp_path: Path) -> None:
     (src / "llm-cache" / "ab").mkdir(parents=True)
     (src / "llm-cache" / "ab" / "abc.json").write_text("{}", encoding="utf-8")
     (src / "graphs").mkdir()
-    (src / "graphs" / "cairn.json.gz").write_bytes(b"graph export")
+    (src / "graphs" / "fencekeep.json.gz").write_bytes(b"graph export")
     (src / "okf").mkdir()
     (src / "okf" / "index.md").write_text("not packed", encoding="utf-8")
 
@@ -27,7 +27,7 @@ def test_pack_unpack_roundtrip_is_reproducible(tmp_path: Path) -> None:
 
     dst = tmp_path / "dst"
     assert unpack(a, dst) == 3
-    assert (dst / "graphs" / "cairn.json.gz").read_bytes() == b"graph export"
+    assert (dst / "graphs" / "fencekeep.json.gz").read_bytes() == b"graph export"
     assert (dst / "raw" / "o__r" / "prs.jsonl").read_text(encoding="utf-8") == '{"n": 1}\n'
     assert not (dst / "okf").exists()
 

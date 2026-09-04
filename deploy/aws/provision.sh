@@ -2,7 +2,7 @@
 # EC2 user-data for Amazon Linux 2023: prepares the host once (swap, Docker, Compose). The app itself is
 # rolled out by deploy.sh, run through SSM, so redeploys never need SSH or a new instance.
 set -euxo pipefail
-exec > >(tee -a /var/log/cairn-provision.log) 2>&1
+exec > >(tee -a /var/log/fencekeep-provision.log) 2>&1
 
 # 2 GB swap: image builds and graph algorithms can briefly exceed the instance's RAM.
 if [ ! -f /swapfile ]; then
@@ -28,5 +28,5 @@ chmod +x /usr/local/lib/docker/cli-plugins/*
 docker compose version
 docker buildx version
 
-mkdir -p /opt/cairn-data/falkordb /opt/cairn-data/api
-touch /var/lib/cairn-provisioned
+mkdir -p /opt/fencekeep-data/falkordb /opt/fencekeep-data/api
+touch /var/lib/fencekeep-provisioned

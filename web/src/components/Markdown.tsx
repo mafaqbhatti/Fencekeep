@@ -15,7 +15,7 @@ export function Markdown({ text, citations = [], onCite, className }: Props) {
   const byRef = new Map(citations.map((c) => [c.ref, c]))
   const linked = text.replace(/\[(\d{1,3})\]/g, (m, n) => (byRef.has(Number(n)) ? `[${n}](#cite-${n})` : m))
   return (
-    <div className={`prose-cairn text-[15px] text-fg ${className ?? ''}`}>
+    <div className={`prose-fencekeep text-[15px] text-fg ${className ?? ''}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

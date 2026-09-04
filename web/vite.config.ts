@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // SSE needs the proxy to pass chunks through unbuffered; Vite's http-proxy does by default.
-      '/api': { target: process.env.CAIRN_API ?? 'http://localhost:8000', changeOrigin: true },
+      '/api': { target: process.env.FENCEKEEP_API ?? 'http://localhost:8000', changeOrigin: true },
     },
   },
 })

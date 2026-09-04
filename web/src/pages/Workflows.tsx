@@ -187,7 +187,7 @@ export function IncidentPage({ theme }: { theme: Theme }) {
     <Shell
       icon={<Siren className="h-5 w-5 text-accent" />}
       title="Incident memory"
-      subtitle="Describe what's broken. Cairn finds similar past incidents, what fixed them, who handled them, and runbooks that may be out of date."
+      subtitle="Describe what's broken. Fencekeep finds similar past incidents, what fixed them, who handled them, and runbooks that may be out of date."
       form={
         <form onSubmit={submit} className="space-y-3">
           <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. consumer lag growing on the event bus, payments events delayed" aria-label="Symptoms" />
@@ -430,7 +430,7 @@ export function GuardPage({ theme }: { theme: Theme }) {
     <Shell
       icon={<ShieldCheck className="h-5 w-5 text-accent" />}
       title="Decision guard"
-      subtitle="Paste a new PR or ticket. Cairn checks it against the decisions already made on the systems it touches and warns before one is undone by accident."
+      subtitle="Paste a new PR or ticket. Fencekeep checks it against the decisions already made on the systems it touches and warns before one is undone by accident."
       form={
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">

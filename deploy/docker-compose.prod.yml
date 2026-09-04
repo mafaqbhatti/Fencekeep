@@ -1,7 +1,7 @@
 # Production stack for a single VM: FalkorDB + API + Caddy (automatic HTTPS, serves the web build).
 #   docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
-# Data lives on the host under /opt/cairn-data so it survives rebuilds and reboots.
-name: cairn
+# Data lives on the host under /opt/fencekeep-data so it survives rebuilds and reboots.
+name: fencekeep
 
 x-logging: &logging
   driver: json-file
@@ -17,7 +17,7 @@ services:
     environment:
       FALKORDB_ARGS: "MAX_QUEUED_QUERIES 50 TIMEOUT_MAX 120000 TIMEOUT_DEFAULT 30000 RESULTSET_SIZE 20000"
     volumes:
-      - /opt/cairn-data/falkordb:/var/lib/falkordb/data
+      - /opt/fencekeep-data/falkordb:/var/lib/falkordb/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -30,17 +30,17 @@ services:
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
-    image: cairn-api:latest
+    image: fencekeep-api:latest
     restart: unless-stopped
     env_file:
       - path: ../.env
         required: true
     environment:
-      CAIRN_FALKORDB_HOST: falkordb
-      CAIRN_FALKORDB_PORT: "6379"
-      CAIRN_DATA_DIR: /app/data
+      FENCEKEEP_FALKORDB_HOST: falkordb
+      FENCEKEEP_FALKORDB_PORT: "6379"
+      FENCEKEEP_DATA_DIR: /app/data
     volumes:
-      - /opt/cairn-data/api:/app/data
+      - /opt/fencekeep-data/api:/app/data
     depends_on:
       falkordb:
         condition: service_healthy
@@ -61,7 +61,7 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      CAIRN_DOMAIN: ${CAIRN_DOMAIN:?set CAIRN_DOMAIN in .env}
+      FENCEKEEP_DOMAIN: ${FENCEKEEP_DOMAIN:?set FENCEKEEP_DOMAIN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ../web/dist:/srv/web:ro

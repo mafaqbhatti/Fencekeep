@@ -1,8 +1,8 @@
 import type * as T from './types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
-const WS_KEY = 'cairn.workspace'
-const TOKEN_KEY = 'cairn.adminToken'
+const WS_KEY = 'fencekeep.workspace'
+const TOKEN_KEY = 'fencekeep.adminToken'
 
 function read(key: string): string | null {
   try {
@@ -51,7 +51,7 @@ export class ApiError extends Error {
 
 function headers(extra?: Record<string, string>): Record<string, string> {
   const h: Record<string, string> = { ...extra }
-  if (workspace) h['X-Cairn-Workspace'] = workspace
+  if (workspace) h['X-Fencekeep-Workspace'] = workspace
   if (adminToken) h.Authorization = `Bearer ${adminToken}`
   return h
 }

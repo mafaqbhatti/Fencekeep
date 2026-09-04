@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'cairn.theme'
+const KEY = 'fencekeep.theme'
 
 function initial(): Theme {
   try {

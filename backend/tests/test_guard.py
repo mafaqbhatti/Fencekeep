@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from cairn.agent.tools import ToolError, Tools
-from cairn.workflows import decision_guard
+from fencekeep.agent.tools import ToolError, Tools
+from fencekeep.workflows import decision_guard
 
 
 class FakeStore:
@@ -26,7 +26,7 @@ def make_tools(monkeypatch: pytest.MonkeyPatch, *, drift: bool = False) -> Tools
         "drift_detected": drift,
     }
     monkeypatch.setattr(Tools, "_decision_detail", lambda self, uid, sg, ev: detail)
-    monkeypatch.setattr("cairn.agent.router.find_systems", lambda tools, text: ["acme/events"])
+    monkeypatch.setattr("fencekeep.agent.router.find_systems", lambda tools, text: ["acme/events"])
     return Tools(FakeStore())  # type: ignore[arg-type]
 
 

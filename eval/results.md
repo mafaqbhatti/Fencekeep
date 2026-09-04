@@ -1,12 +1,12 @@
-# Cairn evaluation
+# Fencekeep evaluation
 
 40 questions with ground truth written from the raw data (see `eval/questions.jsonl`); answering model `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b`; judge `cloudflare:@cf/openai/gpt-oss-120b`.
 
 **Strict** = automatic checks (right source cited, key facts present, right people named, false premises declined). **Judged** = a different model compares the answer with the written ground truth.
 
-| System | Strict | Judged | cairn (strict) | cairn_orbiton (strict) | Errors | Avg s |
+| System | Strict | Judged | fencekeep (strict) | fencekeep_orbiton (strict) | Errors | Avg s |
 |---|---|---|---|---|---|---|
-| **cairn** | **34/40** | **31/40** | 21/25 | 13/15 | 0 | 4.6 |
+| **fencekeep** | **34/40** | **31/40** | 21/25 | 13/15 | 0 | 4.6 |
 | **router** | **32/40** | **26/40** | 20/25 | 12/15 | 0 | 0.1 |
 | **vector** | **22/40** | **19/40** | 13/25 | 9/15 | 0 | 0.5 |
 | **rag** | **9/40** | **5/40** | 4/25 | 5/15 | 0 | 0.0 |
@@ -15,14 +15,14 @@
 
 | System | drift | history | impact | incident | multi-hop | risk | unanswerable | who | why |
 |---|---|---|---|---|---|---|---|---|---|
-| **cairn** | 1/1 | 2/2 | 3/3 | 1/1 | 1/4 | 3/3 | 4/4 | 5/5 | 14/17 |
+| **fencekeep** | 1/1 | 2/2 | 3/3 | 1/1 | 1/4 | 3/3 | 4/4 | 5/5 | 14/17 |
 | **router** | 1/1 | 2/2 | 3/3 | 0/1 | 0/4 | 3/3 | 4/4 | 5/5 | 14/17 |
 | **vector** | 1/1 | 0/2 | 0/3 | 1/1 | 1/4 | 1/3 | 4/4 | 0/5 | 14/17 |
 | **rag** | 0/1 | 0/2 | 0/3 | 0/1 | 1/4 | 0/3 | 4/4 | 1/5 | 3/17 |
 
 ## Per question (strict / judged)
 
-| Question | cairn | router | vector | rag |
+| Question | fencekeep | router | vector | rag |
 |---|---|---|---|---|
 | `why-01` Why does falkordb-py's CI run tests against the latest FalkorDB image instead of edge? | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ❌ / ❌ |
 | `why-02` Why does falkordb-py filter kwargs against the redis.Redis signature instead of dropping specific keys by name? | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ❌ / ❌ |
@@ -66,7 +66,7 @@
 | `orb-neg-02` Why did we move customer SMS to Amazon SNS? | ✅ / ✅ | ✅ / ✅ | ✅ / ❌ | ✅ / ❌ |
 
 Systems:
-- **cairn**: graph agent (LLM + graph tools + citation ledger)
-- **router**: Cairn's deterministic graph routing, no LLM
+- **fencekeep**: graph agent (LLM + graph tools + citation ledger)
+- **router**: Fencekeep's deterministic graph routing, no LLM
 - **vector**: dense RAG: chunked sources, NVIDIA embeddings, FalkorDB vector index, one LLM call (same model)
 - **rag**: keyword RAG: full-text search over the same sources, one LLM call (same model)

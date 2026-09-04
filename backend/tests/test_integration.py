@@ -15,27 +15,27 @@ from typing import Any
 
 import pytest
 
-from cairn.agent.loop import Agent, Ledger
-from cairn.agent.router import RENDERERS
-from cairn.agent.tools import Tools, dispatch
-from cairn.config import Settings
-from cairn.derive.expertise import derive_collaboration, derive_expertise
-from cairn.extract.drift import DriftReport, check_premise
-from cairn.extract.models import ChallengeCheck, ExtractedDecision, ExtractionResult, QuotedClaim, RejectedOption
-from cairn.extract.pipeline import Report, ground, load_thread, write_decisions
-from cairn.graph.client import GraphStore
-from cairn.ingest.loader import build_rows, write_rows
-from cairn.llm.client import LLM
-from cairn.llm.decider import Verdict
+from fencekeep.agent.loop import Agent, Ledger
+from fencekeep.agent.router import RENDERERS
+from fencekeep.agent.tools import Tools, dispatch
+from fencekeep.config import Settings
+from fencekeep.derive.expertise import derive_collaboration, derive_expertise
+from fencekeep.extract.drift import DriftReport, check_premise
+from fencekeep.extract.models import ChallengeCheck, ExtractedDecision, ExtractionResult, QuotedClaim, RejectedOption
+from fencekeep.extract.pipeline import Report, ground, load_thread, write_decisions
+from fencekeep.graph.client import GraphStore
+from fencekeep.ingest.loader import build_rows, write_rows
+from fencekeep.llm.client import LLM
+from fencekeep.llm.decider import Verdict
 from tests.fixtures import api_snapshot, client_snapshot
 
 
 def _settings(tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,  # type: ignore[call-arg]
-        falkordb_host=os.environ.get("CAIRN_FALKORDB_HOST", "localhost"),
-        falkordb_port=int(os.environ.get("CAIRN_FALKORDB_PORT", "6379")),
-        graph_name=f"cairn_test_{uuid.uuid4().hex[:8]}",
+        falkordb_host=os.environ.get("FENCEKEEP_FALKORDB_HOST", "localhost"),
+        falkordb_port=int(os.environ.get("FENCEKEEP_FALKORDB_PORT", "6379")),
+        graph_name=f"fencekeep_test_{uuid.uuid4().hex[:8]}",
         data_dir=tmp_path,
         repos=["acme/api", "acme/client"],
     )
@@ -46,7 +46,7 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Iterator[GraphStore]:
     settings = _settings(tmp_path_factory.mktemp("data"))
     s = GraphStore(settings)
     if not s.ping():
-        pytest.skip("FalkorDB not reachable; set CAIRN_FALKORDB_PORT")
+        pytest.skip("FalkorDB not reachable; set FENCEKEEP_FALKORDB_PORT")
     write_rows(s, build_rows([api_snapshot(), client_snapshot()]))
     derive_expertise(s)
     derive_collaboration(s, min_weight=0.5)
@@ -114,7 +114,7 @@ async def test_drift_needs_the_second_model_to_agree(store: GraphStore) -> None:
 
 
 async def test_drift_defers_when_no_second_model_is_available(store: GraphStore) -> None:
-    from cairn.llm.client import LLMQuotaExhausted
+    from fencekeep.llm.client import LLMQuotaExhausted
 
     class _NoSecondOpinion:
         async def structured(self, *_: Any, **__: Any) -> ChallengeCheck:
@@ -227,14 +227,14 @@ async def test_agent_router_mode_answers_with_citations(store: GraphStore, tmp_p
     ],
 )
 def test_router_resolves_entities(store: GraphStore, question: str, call: tuple[str, dict[str, Any]]) -> None:
-    from cairn.agent.router import _CATALOG, route
+    from fencekeep.agent.router import _CATALOG, route
 
     _CATALOG.clear()  # catalog is cached per store; tests share one store across graphs
     assert route(Tools(store), question).calls == [call]
 
 
 def test_workflows_on_sample_company(store: GraphStore) -> None:
-    from cairn import workflows as wf
+    from fencekeep import workflows as wf
 
     tools = Tools(store)
     change = wf.change_impact(tools, "acme/client", "drop the retry endpoint")
@@ -246,7 +246,7 @@ def test_workflows_on_sample_company(store: GraphStore) -> None:
 
 
 def test_graph_export_import_round_trip(store: GraphStore, tmp_path: Path) -> None:
-    from cairn.graph import portable
+    from fencekeep.graph import portable
 
     path = tmp_path / "g.json.gz"
     portable.save(portable.export_graph(store), path)
@@ -283,7 +283,7 @@ def test_bridge_people_from_collaboration(tmp_path: Path) -> None:
 
 
 async def test_agent_that_never_stops_searching_falls_back_to_the_router(store: GraphStore, tmp_path: Path) -> None:
-    from cairn.llm.client import ChatResult
+    from fencekeep.llm.client import ChatResult
 
     class _Searcher:
         """A model that calls a tool on every turn and never writes an answer."""
@@ -308,8 +308,8 @@ async def test_agent_that_never_stops_searching_falls_back_to_the_router(store: 
 
 
 def test_why_says_plainly_when_nothing_mentions_the_named_thing(store: GraphStore) -> None:
-    from cairn.agent.loop import Ledger
-    from cairn.agent.router import RENDERERS
+    from fencekeep.agent.loop import Ledger
+    from fencekeep.agent.router import RENDERERS
 
     result = Tools(store).why("Why did we move the session cache to Cassandra?")
     assert result.data["decisions"] == [] and result.data["no_record_of"] == ["Cassandra"]

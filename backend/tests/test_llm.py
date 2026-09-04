@@ -9,9 +9,9 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from cairn.config import Settings
-from cairn.llm.client import LLM, LLMNotConfigured, parse_model_ref
-from cairn.llm.decider import LLMDecider
+from fencekeep.config import Settings
+from fencekeep.llm.client import LLM, LLMNotConfigured, parse_model_ref
+from fencekeep.llm.decider import LLMDecider
 
 
 class Pick(BaseModel):
@@ -99,7 +99,7 @@ async def test_missing_key_raises(tmp_path: Path) -> None:
 
 
 def test_gemini_gets_thought_signatures_and_others_do_not() -> None:
-    from cairn.llm.client import _adapt_messages
+    from fencekeep.llm.client import _adapt_messages
 
     signed = {"google": {"thought_signature": "abc"}}
     msgs = [
@@ -150,7 +150,7 @@ async def test_daily_quota_trips_circuit_breaker(tmp_path: Path) -> None:
     import httpx2
     import openai
 
-    from cairn.llm.client import LLMQuotaExhausted
+    from fencekeep.llm.client import LLMQuotaExhausted
 
     llm = LLM(_settings(tmp_path, llm_cache=False, model_decide="groq:capped,groq:spare"))
     calls: list[str] = []
@@ -174,7 +174,7 @@ async def test_benched_model_comes_back_after_its_reset(tmp_path: Path, monkeypa
     import httpx2
     import openai
 
-    from cairn.llm import client as llm_client
+    from fencekeep.llm import client as llm_client
 
     llm = LLM(_settings(tmp_path, llm_cache=False, model_decide="groq:capped"))
     state = {"capped": True}
@@ -201,7 +201,7 @@ async def test_benched_model_comes_back_after_its_reset(tmp_path: Path, monkeypa
 
 
 async def test_per_minute_providers_are_paced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from cairn.llm import client as llm_client
+    from fencekeep.llm import client as llm_client
 
     llm = LLM(_settings(tmp_path, llm_cache=False))
     monkeypatch.setitem(llm_client.PROVIDER_RPM, "nvidia", 120)  # one request start every 0.5 s
@@ -220,7 +220,7 @@ async def test_per_minute_providers_are_paced(tmp_path: Path, monkeypatch: pytes
 
 
 async def test_excluded_model_never_answers(tmp_path: Path) -> None:
-    from cairn.llm.client import LLMNotConfigured
+    from fencekeep.llm.client import LLMNotConfigured
 
     llm = LLM(_settings(tmp_path, llm_cache=False, model_decide="groq:judge,groq:checker"))
     calls: list[str] = []
@@ -239,7 +239,7 @@ async def test_excluded_model_never_answers(tmp_path: Path) -> None:
 
 
 def test_same_model_across_providers() -> None:
-    from cairn.llm.client import same_model
+    from fencekeep.llm.client import same_model
 
     assert same_model("nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b", "openrouter:nvidia/nemotron-3.5-super-vl:free")
     assert same_model("groq:openai/gpt-oss-120b", "groq:openai/gpt-oss-120b")
@@ -251,7 +251,7 @@ def test_cloudflare_endpoint_and_daily_allocation(tmp_path: Path) -> None:
     import httpx2
     import openai
 
-    from cairn.llm.client import _is_daily_quota
+    from fencekeep.llm.client import _is_daily_quota
 
     llm = LLM(_settings(tmp_path, cloudflare_api_key="t", cloudflare_account_id="acc123"))
     assert str(llm._client("cloudflare").base_url).rstrip("/").endswith("/accounts/acc123/ai/v1")
@@ -262,8 +262,8 @@ def test_cloudflare_endpoint_and_daily_allocation(tmp_path: Path) -> None:
 
 
 def test_cloudflare_requests_are_adapted() -> None:
-    from cairn.llm.client import LLM as _LLM
-    from cairn.llm.client import _adapt_messages
+    from fencekeep.llm.client import LLM as _LLM
+    from fencekeep.llm.client import _adapt_messages
 
     msgs = [{"role": "system", "content": [{"type": "text", "text": "be brief"}]}, {"role": "assistant", "content": None, "tool_calls": []}]
     adapted = _adapt_messages("cloudflare", msgs)

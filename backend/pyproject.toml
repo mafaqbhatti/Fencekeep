@@ -1,7 +1,7 @@
 [project]
-name = "cairn"
+name = "fencekeep"
 version = "0.1.0"
-description = "Cairn: a company brain on FalkorDB that remembers why"
+description = "Fencekeep: a company brain on FalkorDB that remembers why"
 readme = "README.md"
 authors = [
     { name = "Khundrakpam Bikash Meitei", email = "khbikash18@gmail.com" }
@@ -37,7 +37,7 @@ dev = [
 ]
 
 [project.scripts]
-cairn = "cairn.cli:app"
+fencekeep = "fencekeep.cli:app"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -55,7 +55,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "BLE"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # typographic quotes/arrows in user-facing strings are intentional
 
 [tool.ruff.lint.per-file-ignores]
-"src/cairn/samples/*.py" = ["E501"]  # sample conversations are prose
+"src/fencekeep/samples/*.py" = ["E501"]  # sample conversations are prose
 
 [tool.mypy]
 python_version = "3.12"

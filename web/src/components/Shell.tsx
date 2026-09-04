@@ -39,8 +39,8 @@ export function Shell({ route, theme, onToggleTheme, health, healthError, worksp
   const sidebar = (
     <nav className="flex h-full flex-col gap-1 p-3" aria-label="Main">
       <a href={href('ask')} className="mb-3 flex items-center gap-2.5 px-2 py-1.5" onClick={() => setOpen(false)}>
-        <img src="/cairn.svg" alt="" className="h-7 w-7" />
-        <span className="text-[15px] font-semibold tracking-tight text-fg">Cairn</span>
+        <img src="/fencekeep.svg" alt="" className="h-7 w-7" />
+        <span className="text-[15px] font-semibold tracking-tight text-fg">Fencekeep</span>
       </a>
       <label className="mb-3 block px-1">
         <span className="mb-1 block px-1 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Workspace</span>
@@ -107,8 +107,8 @@ export function Shell({ route, theme, onToggleTheme, health, healthError, worksp
           <button onClick={() => setOpen((o) => !o)} className="rounded-md p-1.5 text-muted hover:bg-surface-2" aria-label="Menu">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <img src="/cairn.svg" alt="" className="h-6 w-6" />
-          <span className="font-semibold">Cairn</span>
+          <img src="/fencekeep.svg" alt="" className="h-6 w-6" />
+          <span className="font-semibold">Fencekeep</span>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto scroll-thin">{children}</main>
       </div>

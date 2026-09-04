@@ -23,7 +23,7 @@ function DecisionList() {
   const { data, error, loading } = useAsync(() => api.decisions({ q: debounced, drift: driftOnly, limit: 100 }), [debounced, driftOnly])
 
   return (
-    <Page title="Decisions" subtitle="Every decision Cairn found, with the reasons behind it and where each reason came from.">
+    <Page title="Decisions" subtitle="Every decision Fencekeep found, with the reasons behind it and where each reason came from.">
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="relative min-w-60 flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-faint" />

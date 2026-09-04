@@ -30,10 +30,10 @@ export function ApprovalsPage({ onChanged }: { onChanged: () => void }) {
   const done = actions.filter((a) => a.status !== 'pending')
 
   return (
-    <Page title="Approvals" subtitle="Everything Cairn wants to publish waits here. Nothing reaches GitHub until a person approves it.">
+    <Page title="Approvals" subtitle="Everything Fencekeep wants to publish waits here. Nothing reaches GitHub until a person approves it.">
       <Card className="p-4">
         <p className="text-sm text-muted">
-          Writes are limited to <span className="font-medium text-fg">{data?.allowed_repos.join(', ') || 'no repositories (set CAIRN_ACTION_REPOS)'}</span>.
+          Writes are limited to <span className="font-medium text-fg">{data?.allowed_repos.join(', ') || 'no repositories (set FENCEKEEP_ACTION_REPOS)'}</span>.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button icon={<GitPullRequest className="h-4 w-4" />} loading={busy === 'wiki'} disabled={!data?.wiki_repo || busy !== null} onClick={() => propose('wiki', api.proposeWiki('Refresh the knowledge base from the graph'))}>
@@ -62,7 +62,7 @@ export function ApprovalsPage({ onChanged }: { onChanged: () => void }) {
       ) : actions.length === 0 ? (
         <div className="mt-6">
           <Empty title="Nothing waiting" icon={<Inbox className="h-6 w-6" />}>
-            Ask Cairn to update the wiki, route an issue, send a change heads-up or publish a handoff plan.
+            Ask Fencekeep to update the wiki, route an issue, send a change heads-up or publish a handoff plan.
           </Empty>
         </div>
       ) : (

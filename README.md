@@ -1,16 +1,16 @@
-# Cairn
+# Fencekeep
 
 **The company brain that remembers *why*.** Built on [FalkorDB](https://falkordb.com) for Graph Hacks, Track 03: Company Brain.
 
 **Live:** https://cairn-nine-mu.vercel.app (no sign-up; switch between the FalkorDB and Orbiton workspaces in the sidebar)
 
 Teams lose the reasons behind their decisions. The Slack thread that settled it scrolls away, the person who
-argued for it leaves, and two years later someone "fixes" it back. Cairn reads the places where engineering
+argued for it leaves, and two years later someone "fixes" it back. Fencekeep reads the places where engineering
 work actually happens (GitHub, Slack, Jira, ADRs, postmortems, runbooks, the org chart) into one FalkorDB graph
 of people, systems, decisions and the evidence behind them. Ask it a question and the answer is a path through
 that graph, with every claim linked to the message, ticket or document that supports it.
 
-![How Cairn works: sources are imported into a FalkorDB graph, AI extracts decisions with verified quotes, and graph tools power the agent, the web app, MCP and approved actions](docs/architecture.svg)
+![How Fencekeep works: sources are imported into a FalkorDB graph, AI extracts decisions with verified quotes, and graph tools power the agent, the web app, MCP and approved actions](docs/architecture.svg)
 
 **Contents:**
 [What it does](#what-it-does) ·
@@ -27,7 +27,7 @@ that graph, with every claim linked to the message, ticket or document that supp
 
 ## What it does
 
-| Ask | What Cairn does |
+| Ask | What Fencekeep does |
 |---|---|
 | **Why is it like this?** | Decisions with their reasons, rejected alternatives and who decided, each backed by a verbatim quote. One decision is traced across every place it was discussed: the Slack argument, the RFC, the ADR, the ticket. |
 | **Is that still true?** | Drift detection flags decisions whose reasons were later contradicted (a postmortem, a migration, a benchmark). Two models must agree and the quote must verify, or the flag is dropped. |
@@ -38,10 +38,10 @@ that graph, with every claim linked to the message, ticket or document that supp
 
 Four workflows turn that into work people already do:
 
-- **Change impact.** "We're moving the events pipeline to MSK." Cairn returns the blast radius, the teams and people to tell, the past decisions you'd be overturning, and a heads-up issue draft.
-- **Incident memory.** Paste an alert. Cairn finds similar past incidents, how they were resolved, who fixed them, and flags runbooks that are stale (author left, older than the latest postmortem, or based on a decision that drifted).
-- **Decision guard.** A new PR or ticket arrives. Cairn maps it to the systems it touches, loads their active decisions, and says whether the change looks like it reverses one (needs review), relates to one (heads-up) or is clear, with the reasons and deciders and a draft comment. No AI involved, and it never @-mentions anyone.
-- **Handoff plan.** Someone is leaving. Cairn lists what only they know, their open work, the decisions they made, and who should take each area, as a handoff doc ready for a PR.
+- **Change impact.** "We're moving the events pipeline to MSK." Fencekeep returns the blast radius, the teams and people to tell, the past decisions you'd be overturning, and a heads-up issue draft.
+- **Incident memory.** Paste an alert. Fencekeep finds similar past incidents, how they were resolved, who fixed them, and flags runbooks that are stale (author left, older than the latest postmortem, or based on a decision that drifted).
+- **Decision guard.** A new PR or ticket arrives. Fencekeep maps it to the systems it touches, loads their active decisions, and says whether the change looks like it reverses one (needs review), relates to one (heads-up) or is clear, with the reasons and deciders and a draft comment. No AI involved, and it never @-mentions anyone.
+- **Handoff plan.** Someone is leaving. Fencekeep lists what only they know, their open work, the decisions they made, and who should take each area, as a handoff doc ready for a PR.
 
 Every write (an issue, a routing comment, a handoff doc, the OKF wiki) is a *proposal* until a human approves it.
 
@@ -49,10 +49,10 @@ Every write (an issue, a routing comment, a handoff doc, the OKF wiki) is a *pro
 
 | Workspace | Data | Shows |
 |---|---|---|
-| **FalkorDB** (`cairn`) | 13 real repositories of the FalkorDB GitHub org: PRs, issues, reviews, discussions, docs, package manifests, CODEOWNERS | Cairn on real, messy open-source history |
-| **Orbiton** (`cairn_orbiton`) | A fictional 24-person logistics company in real export formats: Slack export, Jira CSV, ADRs, RFCs, postmortems, runbooks, meeting notes, org chart | The full company-brain story across tools, including a key engineer who left |
+| **FalkorDB** (`fencekeep`) | 13 real repositories of the FalkorDB GitHub org: PRs, issues, reviews, discussions, docs, package manifests, CODEOWNERS | Fencekeep on real, messy open-source history |
+| **Orbiton** (`fencekeep_orbiton`) | A fictional 24-person logistics company in real export formats: Slack export, Jira CSV, ADRs, RFCs, postmortems, runbooks, meeting notes, org chart | The full company-brain story across tools, including a key engineer who left |
 
-Orbiton is generated by `cairn sample orbiton` and committed in [`workspaces/orbiton`](workspaces/orbiton), so you can
+Orbiton is generated by `fencekeep sample orbiton` and committed in [`workspaces/orbiton`](workspaces/orbiton), so you can
 read the raw "company" yourself. Each workspace is its own FalkorDB graph (FalkorDB's multi-graph tenancy),
 switchable in the UI, and nothing leaks between them.
 
@@ -60,12 +60,12 @@ switchable in the UI, and nothing leaks between them.
 
 ```bash
 docker compose up -d --build              # FalkorDB :6379 (+ Browser :3000), API :8000, web :8080
-docker compose run --rm api cairn demo    # restore both workspaces from the snapshot (~30 s)
+docker compose run --rm api fencekeep demo    # restore both workspaces from the snapshot (~30 s)
 ```
 
-Open http://localhost:8080. `demo/cairn-snapshot.tar.gz` holds both finished workspace graphs, the raw GitHub data
-and the cached model responses. `cairn demo` restores the graphs exactly as the live site has them, so it needs no
-GitHub token and no LLM key. `cairn demo --rebuild` instead rebuilds everything from the raw data and the Orbiton
+Open http://localhost:8080. `demo/fencekeep-snapshot.tar.gz` holds both finished workspace graphs, the raw GitHub data
+and the cached model responses. `fencekeep demo` restores the graphs exactly as the live site has them, so it needs no
+GitHub token and no LLM key. `fencekeep demo --rebuild` instead rebuilds everything from the raw data and the Orbiton
 exports, replaying cached model responses (threads without a cached response are skipped unless a key is set).
 
 Without an LLM key, chat runs in graph-only mode: questions are routed straight to the graph tools and answered
@@ -76,12 +76,12 @@ Open the FalkorDB Browser at http://localhost:3000 to run the queries below your
 
 ```bash
 cp .env.example .env                                   # add GROQ_API_KEY (and/or GEMINI_API_KEY), GITHUB_TOKEN
-docker compose run --rm api cairn fetch                # GitHub -> data/raw (repos in CAIRN_REPOS)
-docker compose run --rm api cairn load                 # -> graph + expertise, no AI
-docker compose run --rm api cairn extract              # AI: decisions + reasons with verified quotes
-docker compose run --rm api cairn drift                # AI: challenge reasons against later evidence
+docker compose run --rm api fencekeep fetch                # GitHub -> data/raw (repos in FENCEKEEP_REPOS)
+docker compose run --rm api fencekeep load                 # -> graph + expertise, no AI
+docker compose run --rm api fencekeep extract              # AI: decisions + reasons with verified quotes
+docker compose run --rm api fencekeep drift                # AI: challenge reasons against later evidence
 
-docker compose run --rm api cairn workspace import workspaces/acme   # Slack / Jira / docs / org chart
+docker compose run --rm api fencekeep workspace import workspaces/acme   # Slack / Jira / docs / org chart
 ```
 
 A workspace folder is plain exports, every part optional:
@@ -190,7 +190,7 @@ flowchart TD
     M -->|no| NEW["Create Decision, Premises,<br/>EVIDENCED_BY with the quote"]
 ```
 
-**Grounding is enforced in code, not in the prompt.** [`extract/grounding.py`](backend/src/cairn/extract/grounding.py)
+**Grounding is enforced in code, not in the prompt.** [`extract/grounding.py`](backend/src/fencekeep/extract/grounding.py)
 checks every quote against the source text and claims that fail are dropped. A decision restated in another place
 (the ADR after the Slack thread) is merged into the existing node as extra evidence; a later decision that changes
 a number ("extend the TTL from 24h to 7 days") stays separate, because it changed the earlier one.
@@ -218,8 +218,8 @@ decision worth a human look; on Orbiton, the decisions an outage and a performan
 
 **Writes need a human.** The agent can only *propose* actions. Each is stored as a pending `(:Action)` with a
 full preview; nothing reaches GitHub until someone approves it in the UI or CLI, and writes are refused outside
-`CAIRN_ACTION_REPOS`. Published text never @-mentions anyone, and links to other repos go through
-`redirect.github.com`, so Cairn never pings people or adds backlinks to their repos.
+`FENCEKEEP_ACTION_REPOS`. Published text never @-mentions anyone, and links to other repos go through
+`redirect.github.com`, so Fencekeep never pings people or adds backlinks to their repos.
 Live examples: [routed issues, handoff docs and the OKF wiki PR](https://github.com/kh-bikash/cairn-sandbox).
 
 ## Graph data model
@@ -300,13 +300,13 @@ Also in the graph, left out of the diagram for readability: `REPORTS_TO` (person
 
 `KNOWS_ABOUT.score` is a recency-weighted sum over everything a person did on a system: decided (4), authored or
 wrote (3), reviewed or worked a ticket (1.5), merged (1), commented or chatted (0.5), scaled by change size and
-halved every 180 days ([`derive/expertise.py`](backend/src/cairn/derive/expertise.py)). A separate `lifetime`
+halved every 180 days ([`derive/expertise.py`](backend/src/fencekeep/derive/expertise.py)). A separate `lifetime`
 score keeps the knowledge of people who left visible as risk.
 
 ## Cypher the product depends on
 
-These are the queries the tools run (lightly trimmed), from [`agent/tools.py`](backend/src/cairn/agent/tools.py),
-[`extract/drift.py`](backend/src/cairn/extract/drift.py) and [`derive/expertise.py`](backend/src/cairn/derive/expertise.py).
+These are the queries the tools run (lightly trimmed), from [`agent/tools.py`](backend/src/fencekeep/agent/tools.py),
+[`extract/drift.py`](backend/src/fencekeep/extract/drift.py) and [`derive/expertise.py`](backend/src/fencekeep/derive/expertise.py).
 Each one was run against the demo graphs; paste them into the FalkorDB Browser to try them.
 
 **1. Why: the evidence trail behind a decision** (`why`, the decision page, every cited answer)
@@ -346,7 +346,7 @@ RETURN dependent.key AS dependent, length(path) AS hops, [r IN relationships(pat
 ORDER BY hops
 ```
 
-**5. Drift: recording that a later source contradicts a reason** (`cairn drift`, after both models agree)
+**5. Drift: recording that a later source contradicts a reason** (`fencekeep drift`, after both models agree)
 
 ```cypher
 MATCH (s:Source {uid: $src}), (p:Premise {uid: $premise})
@@ -401,19 +401,19 @@ so community detection and betweenness run on this projection instead.
 
 [`eval/questions.jsonl`](eval/questions.jsonl) holds 40 questions: 25 on the FalkorDB repositories and 15 on Orbiton.
 Each answer was written from the raw data (PR text, file lists, package manifests; the Orbiton Slack, Jira and doc
-exports), not from Cairn's output. They cover why, who, impact, history, incidents, drift, multi-hop and risk, plus
+exports), not from Fencekeep's output. They cover why, who, impact, history, incidents, drift, multi-hop and risk, plus
 false-premise questions that must be declined.
 
 ```bash
-cd backend && uv run cairn eval            # all four systems + judge; writes eval/results.md
-uv run cairn eval --rejudge                # re-grade stored answers after fixing a reference
+cd backend && uv run fencekeep eval            # all four systems + judge; writes eval/results.md
+uv run fencekeep eval --rejudge                # re-grade stored answers after fixing a reference
 ```
 
 Four systems, the same model (NVIDIA Nemotron 3.5 Super) wherever a model is used:
 
 | System | Strict | Judged | why | who | impact | history | risk | multi-hop | false premise |
 |---|---|---|---|---|---|---|---|---|---|
-| **cairn**: graph agent | **34/40** | **31/40** | 14/17 | 5/5 | 3/3 | 2/2 | 3/3 | 1/4 | 4/4 |
+| **fencekeep**: graph agent | **34/40** | **31/40** | 14/17 | 5/5 | 3/3 | 2/2 | 3/3 | 1/4 | 4/4 |
 | **router**: graph only, no AI | 32/40 | 26/40 | 14/17 | 5/5 | 3/3 | 2/2 | 3/3 | 0/4 | 4/4 |
 | **vector**: dense RAG, FalkorDB vector index | 22/40 | 19/40 | 14/17 | 0/5 | 0/3 | 0/2 | 1/3 | 1/4 | 4/4 |
 | **rag**: keyword RAG | 9/40 | 5/40 | 3/17 | 1/5 | 0/3 | 0/2 | 0/3 | 1/4 | 4/4 |
@@ -423,10 +423,10 @@ premises declined. **Judged** is a different model (GPT-OSS-120B on Cloudflare) 
 ground truth. The vector baseline embeds every source in 1,500-character chunks with NVIDIA `nemotron-3-embed-1b` and
 retrieves from a FalkorDB vector index; both RAG baselines get the same prompt and model.
 
-What it shows: good vector retrieval ties Cairn on "why" questions, because the answer usually sits in one paragraph.
+What it shows: good vector retrieval ties Fencekeep on "why" questions, because the answer usually sits in one paragraph.
 On who knows what, what breaks, history and knowledge risk, the answer is an aggregate over relationships with no
 paragraph to retrieve, and vector RAG scores close to zero while the graph, even with no AI at all, answers them.
-Where Cairn still missed in this run: multi-hop questions that chain several facts (1/4), and two "who" answers where its
+Where Fencekeep still missed in this run: multi-hop questions that chain several facts (1/4), and two "who" answers where its
 recency-weighted expertise disagrees with raw PR counts. Per-question results: [`eval/results.md`](eval/results.md).
 
 **After this run** we added the multi-hop chains above. Graph-only routing then scores **36/40** strict (multi-hop 4/4,
@@ -436,21 +436,21 @@ only the router row was re-measured, so the table above stays as the full four-s
 ## Use it from your AI tools (MCP)
 
 ```bash
-cd backend && uv run cairn mcp                       # stdio
-uv run cairn mcp --transport streamable-http         # HTTP
+cd backend && uv run fencekeep mcp                       # stdio
+uv run fencekeep mcp --transport streamable-http         # HTTP
 ```
 
 ```json
-{ "mcpServers": { "cairn": { "command": "uv", "args": ["--directory", "/path/to/company-brain/backend", "run", "cairn", "mcp"] } } }
+{ "mcpServers": { "fencekeep": { "command": "uv", "args": ["--directory", "/path/to/Fencekeep/backend", "run", "fencekeep", "mcp"] } } }
 ```
 
 Tools: `search`, `why`, `who_knows`, `impact`, `change_impact`, `incident_memory`, `handoff_plan`, `suggest_owners`,
 `details`, `person_profile`, `timeline`, `bus_factor`, `drift_report`, `teams`, `connect`, `list_systems`.
-All are read-only and return their sources. Set `CAIRN_GRAPH_NAME=cairn_orbiton` to serve the Orbiton workspace.
+All are read-only and return their sources. Set `FENCEKEEP_GRAPH_NAME=fencekeep_orbiton` to serve the Orbiton workspace.
 
 ### OKF wiki
 
-`cairn okf export` writes the brain as an [Open Knowledge Format](https://www.gitbook.com/blog/what-is-okf-open-knowledge-format)
+`fencekeep okf export` writes the brain as an [Open Knowledge Format](https://www.gitbook.com/blog/what-is-okf-open-knowledge-format)
 bundle: cross-linked markdown with YAML frontmatter for systems, decisions (reasons, quotes, drift warnings),
 people and a decision log. The export is deterministic, so the agent's wiki PRs show only real changes.
 
@@ -461,7 +461,7 @@ flowchart LR
     B["Browser"] -->|HTTPS| V["Vercel<br/>web app"]
     V -->|"/api/* rewrite"| C
     subgraph EC2["AWS EC2 t3.small (Mumbai)"]
-        C["Caddy :443<br/>automatic HTTPS"] --> API["Cairn API<br/>FastAPI, streamed answers"]
+        C["Caddy :443<br/>automatic HTTPS"] --> API["Fencekeep API<br/>FastAPI, streamed answers"]
         API --> DB[("FalkorDB<br/>not exposed")]
     end
     API --> LLM["Free models<br/>Groq, Cloudflare, NVIDIA,<br/>Gemini, OpenRouter"]
@@ -471,10 +471,10 @@ flowchart LR
 The live site runs on one small AWS VM behind Vercel; every push to `main` redeploys the web app. See
 [`deploy/README.md`](deploy/README.md) for rollout, reseeding and teardown.
 
-- Set `CAIRN_ADMIN_TOKEN`. Reading and asking stay open; every write (sync, proposals, approvals) then needs
+- Set `FENCEKEEP_ADMIN_TOKEN`. Reading and asking stay open; every write (sync, proposals, approvals) then needs
   the token, which admins paste once under Settings.
-- `/api/ask` is rate-limited per client (`CAIRN_ASK_RATE_LIMIT_PER_MINUTE`, default 20) to protect LLM quota.
-- `CAIRN_CORS_ORIGINS` lists the web origins allowed to call the API.
+- `/api/ask` is rate-limited per client (`FENCEKEEP_ASK_RATE_LIMIT_PER_MINUTE`, default 20) to protect LLM quota.
+- `FENCEKEEP_CORS_ORIGINS` lists the web origins allowed to call the API.
 - Workspace selection is validated against the graphs that exist in FalkorDB.
 
 ## Development
@@ -482,15 +482,15 @@ The live site runs on one small AWS VM behind Vercel; every push to `main` redep
 ```bash
 docker compose up -d falkordb
 cd backend && uv sync
-uv run cairn doctor                  # checks FalkorDB, GitHub token, LLM keys
-uv run cairn demo
-uv run cairn ask "Why did we move the events pipeline to MSK?"
-uv run cairn serve --reload          # API on :8000
+uv run fencekeep doctor                  # checks FalkorDB, GitHub token, LLM keys
+uv run fencekeep demo
+uv run fencekeep ask "Why did we move the events pipeline to MSK?"
+uv run fencekeep serve --reload          # API on :8000
 
-cd ../web && npm install && npm run dev   # UI on :5173, proxies /api to :8000 (CAIRN_API overrides)
+cd ../web && npm install && npm run dev   # UI on :5173, proxies /api to :8000 (FENCEKEEP_API overrides)
 ```
 
-Quality gates: `uv run pytest` (unit + FalkorDB integration; set `CAIRN_FALKORDB_PORT` if FalkorDB isn't on 6379),
+Quality gates: `uv run pytest` (unit + FalkorDB integration; set `FENCEKEEP_FALKORDB_PORT` if FalkorDB isn't on 6379),
 `uv run ruff check`, `uv run mypy` (strict), and `npm run build` for the web app.
 `node docs/diagram.mjs` regenerates the hand-drawn diagram (needs `npm i --no-save roughjs@4.6.6`).
 
@@ -498,43 +498,43 @@ Quality gates: `uv run pytest` (unit + FalkorDB integration; set `CAIRN_FALKORDB
 
 Every AI role is a comma-separated fallback chain of `provider:model` refs over OpenAI-compatible endpoints
 (`groq`, `cloudflare`, `nvidia`, `gemini`, `openrouter`, `openai`, `anthropic`, `typesafe`). If a model is overloaded
-or returns invalid JSON, Cairn moves to the next one; if it reports its daily quota is used up, Cairn benches it until
+or returns invalid JSON, Fencekeep moves to the next one; if it reports its daily quota is used up, Fencekeep benches it until
 the quota resets. Free tiers limited per minute (NVIDIA, OpenRouter) are paced so they are never tripped.
 Responses at temperature 0 are cached under `data/llm-cache`, so re-runs cost nothing and snapshots replay offline.
 
 | Role | Used for | Default |
 |---|---|---|
-| `CAIRN_MODEL_DECIDE` | bounded choices: triage, drift verdicts (the slot for TypeSafe JEV) | Groq `gpt-oss-20b` → `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → … |
-| `CAIRN_MODEL_EXTRACT` | decision extraction, second opinion on drift | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
-| `CAIRN_MODEL_AGENT` | tool-calling agent and final answers | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
+| `FENCEKEEP_MODEL_DECIDE` | bounded choices: triage, drift verdicts (the slot for TypeSafe JEV) | Groq `gpt-oss-20b` → `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → … |
+| `FENCEKEEP_MODEL_EXTRACT` | decision extraction, second opinion on drift | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
+| `FENCEKEEP_MODEL_AGENT` | tool-calling agent and final answers | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
 
 When Groq's daily quota runs out, answers continue on the same model through Cloudflare, then on NVIDIA Nemotron,
 which has no daily cap. Drift's second opinion always comes from a different model than the verdict it checks.
 
 ### FalkorDB notes
 
-Things we hit while building on the pinned FalkorDB image (graph module 6.0.2), and how Cairn handles them:
+Things we hit while building on the pinned FalkorDB image (graph module 6.0.2), and how Fencekeep handles them:
 
 - The stock image sets a 1s query timeout; `docker-compose.yml` raises it (`TIMEOUT_DEFAULT 30000`).
 - A filtered `OPTIONAL MATCH` (or a pattern comprehension with `WHERE`) after an aggregating `WITH` can return
-  no rows. Cairn avoids that shape, and `tests/test_integration.py` asserts every tool returns data.
+  no rows. Fencekeep avoids that shape, and `tests/test_integration.py` asserts every tool returns data.
 - An aggregating query that also returns a property name the graph has never stored
   (`MATCH (s:N) RETURN s.name, s.never_set, count(s)`) crashes the server on 6.0.x
-  ([FalkorDB#3150](https://github.com/FalkorDB/FalkorDB/issues/3150)). Cairn wraps optional properties in `coalesce()`.
+  ([FalkorDB#3150](https://github.com/FalkorDB/FalkorDB/issues/3150)). Fencekeep wraps optional properties in `coalesce()`.
 - `WHERE id(n) > -1` returns no rows on 6.0.x: negative id bounds wrap to unsigned
   ([FalkorDB#2648](https://github.com/FalkorDB/FalkorDB/issues/2648)), so the graph export pages with non-negative bounds.
-- `toLower()` fails with "Invalid UTF8 string" on some bodies containing emoji. Cairn computes text features in
+- `toLower()` fails with "Invalid UTF8 string" on some bodies containing emoji. Fencekeep computes text features in
   Python at load time instead, and replaces unpaired surrogates before writing.
 - Graph algorithms follow edge direction, so undirected relationships (`WORKS_WITH`) are stored both ways.
 
 ## Scope, honestly
 
 - Orbiton is fictional; its people and conversations are generated. The FalkorDB workspace is real public data.
-- Live sync is built for GitHub. Slack, Jira and docs come in as exports (`cairn workspace import`), not live connectors.
+- Live sync is built for GitHub. Slack, Jira and docs come in as exports (`fencekeep workspace import`), not live connectors.
 - Expertise is inferred from activity, so it reflects who did the work, not formal ownership, unless an org chart or CODEOWNERS says otherwise.
 
 ## AI assistance
 
 Built with Claude Code as a coding assistant. The team decided what to build, designed the data, the graph model and the
-architecture, chose the hosting, and reviewed and tested the code; the assistant did much of the typing. Cairn itself
+architecture, chose the hosting, and reviewed and tested the code; the assistant did much of the typing. Fencekeep itself
 runs only on free models (see [How it works](#how-it-works)).

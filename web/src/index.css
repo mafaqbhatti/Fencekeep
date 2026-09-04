@@ -114,49 +114,49 @@ body {
 }
 
 /* Rendered markdown (answers, previews, source bodies). */
-.prose-cairn {
+.prose-fencekeep {
   line-height: 1.65;
 }
-.prose-cairn p {
+.prose-fencekeep p {
   margin: 0.5rem 0;
 }
-.prose-cairn ul,
-.prose-cairn ol {
+.prose-fencekeep ul,
+.prose-fencekeep ol {
   margin: 0.5rem 0;
   padding-left: 1.15rem;
 }
-.prose-cairn ul {
+.prose-fencekeep ul {
   list-style: disc;
 }
-.prose-cairn ol {
+.prose-fencekeep ol {
   list-style: decimal;
 }
-.prose-cairn li {
+.prose-fencekeep li {
   margin: 0.25rem 0;
 }
-.prose-cairn li::marker {
+.prose-fencekeep li::marker {
   color: var(--faint);
 }
-.prose-cairn strong {
+.prose-fencekeep strong {
   font-weight: 600;
 }
-.prose-cairn h1,
-.prose-cairn h2,
-.prose-cairn h3 {
+.prose-fencekeep h1,
+.prose-fencekeep h2,
+.prose-fencekeep h3 {
   font-weight: 600;
   margin: 1rem 0 0.4rem;
   line-height: 1.3;
 }
-.prose-cairn h1 {
+.prose-fencekeep h1 {
   font-size: 1.15rem;
 }
-.prose-cairn h2 {
+.prose-fencekeep h2 {
   font-size: 1.05rem;
 }
-.prose-cairn h3 {
+.prose-fencekeep h3 {
   font-size: 0.95rem;
 }
-.prose-cairn code {
+.prose-fencekeep code {
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: var(--surface-2);
@@ -164,34 +164,34 @@ body {
   border-radius: 0.3rem;
   padding: 0.05rem 0.3rem;
 }
-.prose-cairn pre {
+.prose-fencekeep pre {
   overflow-x: auto;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   padding: 0.75rem;
 }
-.prose-cairn pre code {
+.prose-fencekeep pre code {
   border: 0;
   padding: 0;
   background: transparent;
 }
-.prose-cairn blockquote {
+.prose-fencekeep blockquote {
   border-left: 2px solid var(--line-strong);
   padding-left: 0.75rem;
   color: var(--muted);
   margin: 0.5rem 0;
 }
-.prose-cairn a {
+.prose-fencekeep a {
   color: var(--accent);
   text-underline-offset: 2px;
 }
-.prose-cairn table {
+.prose-fencekeep table {
   border-collapse: collapse;
   font-size: 0.9em;
 }
-.prose-cairn th,
-.prose-cairn td {
+.prose-fencekeep th,
+.prose-fencekeep td {
   border: 1px solid var(--line);
   padding: 0.3rem 0.5rem;
 }
