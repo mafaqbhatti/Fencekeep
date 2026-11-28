@@ -43,7 +43,9 @@ class Settings(BaseSettings):
     # --- FalkorDB -------------------------------------------------------------
     falkordb_host: str = "localhost"
     falkordb_port: int = 6379
+    falkordb_username: str | None = None
     falkordb_password: SecretStr | None = None
+    falkordb_ssl: bool = False
     graph_name: str = "fencekeep"
 
     # --- Data sources ------------------------------------------------------------

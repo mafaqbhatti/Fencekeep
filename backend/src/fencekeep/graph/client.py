@@ -111,7 +111,13 @@ class GraphStore:
 
     def __init__(self, settings: Settings, graph_name: str | None = None) -> None:
         password = settings.falkordb_password.get_secret_value() if settings.falkordb_password else None
-        self._db = FalkorDB(host=settings.falkordb_host, port=settings.falkordb_port, password=password)
+        self._db = FalkorDB(
+            host=settings.falkordb_host,
+            port=settings.falkordb_port,
+            username=settings.falkordb_username,
+            password=password,
+            ssl=settings.falkordb_ssl,
+        )
         self.name = graph_name or settings.graph_name
         self._graph: Graph = self._db.select_graph(self.name)
 
