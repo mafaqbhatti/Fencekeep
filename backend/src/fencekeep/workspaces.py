@@ -10,10 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from falkordb import FalkorDB
-
 from fencekeep.config import Settings
-from fencekeep.graph.client import GraphStore
+from fencekeep.graph.client import GraphStore, connect_falkordb
 
 _SAFE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -23,8 +21,7 @@ def is_workspace_graph(settings: Settings, graph: str) -> bool:
 
 
 def graph_names(settings: Settings) -> list[str]:
-    password = settings.falkordb_password.get_secret_value() if settings.falkordb_password else None
-    db = FalkorDB(host=settings.falkordb_host, port=settings.falkordb_port, password=password)
+    db = connect_falkordb(settings)
     graphs = db.list_graphs()
     # Test graphs created by the integration suite are never workspaces.
     return sorted(g for g in graphs if is_workspace_graph(settings, g) and not g.startswith(f"{settings.graph_name}_test_"))

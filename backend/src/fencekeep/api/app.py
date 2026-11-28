@@ -144,6 +144,10 @@ def create_app() -> FastAPI:
             raise HTTPException(404, f"unknown workspace {graph!r}")
         return state.workspace(graph)
 
+    @app.get("/")
+    async def root() -> dict[str, Any]:
+        return {"service": "Fencekeep API", "ok": True, "health": "/api/health"}
+
     @app.get("/api/workspaces")
     async def workspaces(request: Request) -> dict[str, Any]:
         state: State = request.app.state.fencekeep

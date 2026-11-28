@@ -4,6 +4,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://13-205-152-181.sslip.io/api/:path*" }
+    { "source": "/api/:path*", "destination": "https://fencekeep-api.onrender.com/api/:path*" }
   ]
 }

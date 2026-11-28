@@ -106,18 +106,23 @@ def node_id(n: Node) -> str:
     return f"{label}#{n.id}"
 
 
+def connect_falkordb(settings: Settings) -> FalkorDB:
+    """Create a FalkorDB client configured from runtime settings."""
+    password = settings.falkordb_password.get_secret_value() if settings.falkordb_password else None
+    return FalkorDB(
+        host=settings.falkordb_host,
+        port=settings.falkordb_port,
+        username=settings.falkordb_username,
+        password=password,
+        ssl=settings.falkordb_ssl,
+    )
+
+
 class GraphStore:
     """All Cypher goes through here so we have one place for logging, params and errors."""
 
     def __init__(self, settings: Settings, graph_name: str | None = None) -> None:
-        password = settings.falkordb_password.get_secret_value() if settings.falkordb_password else None
-        self._db = FalkorDB(
-            host=settings.falkordb_host,
-            port=settings.falkordb_port,
-            username=settings.falkordb_username,
-            password=password,
-            ssl=settings.falkordb_ssl,
-        )
+        self._db = connect_falkordb(settings)
         self.name = graph_name or settings.graph_name
         self._graph: Graph = self._db.select_graph(self.name)
 
