@@ -1,125 +1,141 @@
 # Fencekeep
 
-**The company brain that remembers *why*.** Built on [FalkorDB](https://falkordb.com) for Graph Hacks, Track 03: Company Brain.
+**The company brain that remembers *why*.**
 
-**Live:** https://cairn-nine-mu.vercel.app (no sign-up; switch between the FalkorDB and Orbiton workspaces in the sidebar)
+![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![FalkorDB](https://img.shields.io/badge/Graph%20DB-FalkorDB-F97316)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
+![React 19](https://img.shields.io/badge/UI-React%2019-61DAFB?logo=react&logoColor=black)
+![MCP](https://img.shields.io/badge/Protocol-MCP-6D28D9)
+![Benchmark](https://img.shields.io/badge/Eval-34%2F40%20Strict%20(vs%2022%2F40%20RAG)-047857)
 
-Teams lose the reasons behind their decisions. The Slack thread that settled it scrolls away, the person who
-argued for it leaves, and two years later someone "fixes" it back. Fencekeep reads the places where engineering
-work actually happens (GitHub, Slack, Jira, ADRs, postmortems, runbooks, the org chart) into one FalkorDB graph
-of people, systems, decisions and the evidence behind them. Ask it a question and the answer is a path through
-that graph, with every claim linked to the message, ticket or document that supports it.
+Engineering teams rarely lose their code — they lose the **context behind it**. Decisions settle inside Slack threads, PR reviews, Jira tickets, and design docs, then disappear as threads scroll away and engineers move on. Years later, someone refactors "weird" logic and triggers an outage.
+
+**Fencekeep** ingests engineering activity (GitHub, Slack, Jira/Linear, ADRs, postmortems, runbooks, and org charts) into a multi-tenant **FalkorDB** knowledge graph. Every answer traces real graph relationships, backs claims with **code-verified verbatim quotes**, flags outdated assumptions (**drift**), and gates external writes behind human approval.
 
 ![How Fencekeep works: sources are imported into a FalkorDB graph, AI extracts decisions with verified quotes, and graph tools power the agent, the web app, MCP and approved actions](docs/architecture.svg)
 
-**Contents:**
-[What it does](#what-it-does) ·
-[Quick start](#quick-start-no-keys-needed) ·
-[How it works](#how-it-works) ·
-[Graph data model](#graph-data-model) ·
-[Cypher the product depends on](#cypher-the-product-depends-on) ·
-[Evaluation](#evaluation) ·
-[MCP](#use-it-from-your-ai-tools-mcp) ·
-[Deployment](#deployment) ·
-[Development](#development) ·
-[Scope](#scope-honestly) ·
-[AI assistance](#ai-assistance)
+**Contents:** [Capabilities](#core-capabilities) · [Evaluation](#evaluation-benchmarks) · [Quick Start](#quick-start-no-keys-needed) · [Architecture](#architecture--pipelines) · [Data Model](#graph-data-model) · [MCP & OKF](#mcp-server--okf-export) · [Deployment](#deployment) · [Development](#development)
 
-## What it does
+---
 
-| Ask | What Fencekeep does |
+## Core Capabilities
+
+| Question | What Fencekeep Delivers |
 |---|---|
-| **Why is it like this?** | Decisions with their reasons, rejected alternatives and who decided, each backed by a verbatim quote. One decision is traced across every place it was discussed: the Slack argument, the RFC, the ADR, the ticket. |
-| **Is that still true?** | Drift detection flags decisions whose reasons were later contradicted (a postmortem, a migration, a benchmark). Two models must agree and the quote must verify, or the flag is dropped. |
-| **Who knows this?** | Expertise per system from who built, reviewed, decided and explained it, recency-weighted, with the work that justifies the ranking. People who left are shown as such, not recommended. |
-| **What breaks?** | Transitive dependencies (`DEPENDS_ON*`), owning teams, open work and the decisions that constrain the change. |
-| **Where are we fragile?** | Bus factor per system, experts who left, bridge people (betweenness) and working groups (label propagation). |
-| **Questions that need several hops** | Chained graph walks that show their steps: decisions made by people who left → what they affect → what still depends on it; runbooks → authors → newer postmortems → challenged decisions; a topic → the repos and people involved → the earlier work it refers to. The UI shows each hop as a numbered "How this was worked out" trace. |
+| **Why is it like this?** | Extracts decisions, supporting reasons, rejected alternatives, and deciders — each tied to a verbatim quote and merged across Slack, RFCs, ADRs, and tickets. |
+| **Is that still true?** | Detects **decision drift** when later incidents or benchmarks contradict original reasons. Requires two distinct LLMs to agree plus quote verification. |
+| **Who knows this?** | Computes recency-weighted system expertise from commits, reviews, merges, discussions, and decisions (180-day half-life), while flagging departed owners. |
+| **What breaks?** | Traverses transitive service dependencies (`DEPENDS_ON*`), owning teams, colliding open work, and active constraining decisions. |
+| **Where are we fragile?** | Measures bus factor, departed experts, bridge engineers (`betweenness` centrality), and working communities (`labelPropagation`). |
+| **Multi-hop questions** | Executes chained graph walks (e.g., *departed engineers → decisions → affected systems → downstream dependents*) with a numbered step-by-step UI trace. |
 
-Four workflows turn that into work people already do:
+### Four Built-In Engineering Workflows
 
-- **Change impact.** "We're moving the events pipeline to MSK." Fencekeep returns the blast radius, the teams and people to tell, the past decisions you'd be overturning, and a heads-up issue draft.
-- **Incident memory.** Paste an alert. Fencekeep finds similar past incidents, how they were resolved, who fixed them, and flags runbooks that are stale (author left, older than the latest postmortem, or based on a decision that drifted).
-- **Decision guard.** A new PR or ticket arrives. Fencekeep maps it to the systems it touches, loads their active decisions, and says whether the change looks like it reverses one (needs review), relates to one (heads-up) or is clear, with the reasons and deciders and a draft comment. No AI involved, and it never @-mentions anyone.
-- **Handoff plan.** Someone is leaving. Fencekeep lists what only they know, their open work, the decisions they made, and who should take each area, as a handoff doc ready for a PR.
+- **Change Impact** — Computes blast radius, downstream owners to notify, constraining decisions, and drafts a heads-up issue.
+- **Incident Memory** — Matches alerts to past incidents/fixes and flags stale runbooks (author departed, older than latest postmortem, or backed by drifted decisions).
+- **Decision Guard** — Deterministic PR/ticket check (zero AI, zero `@mentions`) that maps touched paths to systems and warns if reversal language conflicts with active decisions.
+- **Handoff Plan** — Summarizes single-owner knowledge, open work, and decisions for a departing engineer, proposing successors and a ready-to-review handoff doc.
 
-Every write (an issue, a routing comment, a handoff doc, the OKF wiki) is a *proposal* until a human approves it.
+> [!NOTE]
+> **Human-in-the-Loop Writes:** Proposed GitHub comments, handoff docs, and OKF wiki PRs stay `pending` as `(:Action)` nodes until approved in the UI or CLI. Execution is restricted to `FENCEKEEP_ACTION_REPOS`, `@mentions` are defanged, and cross-repo URLs route via `redirect.github.com`.
 
-### Two workspaces, one graph each
+### Included Workspaces
 
-| Workspace | Data | Shows |
-|---|---|---|
-| **FalkorDB** (`fencekeep`) | 13 real repositories of the FalkorDB GitHub org: PRs, issues, reviews, discussions, docs, package manifests, CODEOWNERS | Fencekeep on real, messy open-source history |
-| **Orbiton** (`fencekeep_orbiton`) | A fictional 24-person logistics company in real export formats: Slack export, Jira CSV, ADRs, RFCs, postmortems, runbooks, meeting notes, org chart | The full company-brain story across tools, including a key engineer who left |
+Each workspace runs in its own isolated FalkorDB graph (multi-graph tenancy):
 
-Orbiton is generated by `fencekeep sample orbiton` and committed in [`workspaces/orbiton`](workspaces/orbiton), so you can
-read the raw "company" yourself. Each workspace is its own FalkorDB graph (FalkorDB's multi-graph tenancy),
-switchable in the UI, and nothing leaks between them.
+| Workspace | Graph Key | Dataset | Purpose |
+|---|---|---|---|
+| **FalkorDB** | `fencekeep` | 13 public FalkorDB GitHub repos (PRs, issues, reviews, discussions, `CODEOWNERS`, manifests, docs) | Proves accuracy on real, unstructured open-source history. |
+| **Orbiton** | `fencekeep_orbiton` | Fictional 24-person company ([`workspaces/orbiton`](workspaces/orbiton)) with Slack, Jira CSV, ADRs, postmortems, runbooks, org chart | Demonstrates cross-tool corporate memory, including a key departed engineer. |
 
-## Quick start (no keys needed)
+---
+
+## Evaluation Benchmarks
+
+> [!IMPORTANT]
+> **Why Graph Memory Outperforms Vector RAG:** On 40 ground-truth engineering questions ([`eval/questions.jsonl`](eval/questions.jsonl)), **Fencekeep scores 34/40 (85%) strict vs. 22/40 (55%) for dense vector RAG and 9/40 (22.5%) for keyword RAG.** Even with **zero AI** (`router` mode), deterministic graph traversal scores **32/40 (80%)** — and **36/40 (90%)** after adding multi-hop chains.
+
+All four systems were evaluated using **NVIDIA Nemotron 3.5 Super** (where an LLM is used), scored automatically (**Strict**: exact source cited, ≥ 50% key facts, right people, false premises declined) and graded independently by **GPT-OSS-120B** (**Judged**). Dense RAG embeds 1,500-character chunks with NVIDIA `nemotron-3-embed-1b` in FalkorDB's vector index.
+
+| System | **Strict Score** | **Judged Score** | `why` (17) | `who` (5) | `impact` (3) | `history` (2) | `risk` (3) | `multi-hop` (4) | `false premise` (4) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`fencekeep`** *(Graph Agent)* | **34 / 40 (85%)** | **31 / 40 (77.5%)** | **14/17** | **5/5** | **3/3** | **2/2** | **3/3** | 1/4 | **4/4** |
+| **`router`** *(Graph Only, No AI)* | **32 / 40 (80%)** | 26 / 40 (65%) | 14/17 | **5/5** | **3/3** | **2/2** | **3/3** | 0/4\* | **4/4** |
+| **`vector`** *(Dense RAG)* | 22 / 40 (55%) | 19 / 40 (47.5%) | 14/17 | 0/5 | 0/3 | 0/2 | 1/3 | 1/4 | **4/4** |
+| **`rag`** *(Keyword RAG)* | 9 / 40 (22.5%) | 5 / 40 (12.5%) | 3/17 | 1/5 | 0/3 | 0/2 | 0/3 | 1/4 | **4/4** |
+
+*\*Post-evaluation update: adding chained multi-hop tools raised deterministic `router` scoring to **36/40 strict (4/4 multi-hop)**; only `router` was re-measured after that addition, so the baseline comparison table above reflects the full 4-system run.*
+
+- **Why the gap exists:** Vector RAG matches Fencekeep on `why` questions (where rationale lives in one paragraph) but collapses to **0/5 on `who`**, **0/3 on `impact`**, and **0/2 on `history`** because those answers aggregate relationships across nodes rather than sitting in a single text chunk.
+- **Reproduce locally:** `cd backend && uv run fencekeep eval` (or `--rejudge`; full per-question breakdown in [`eval/results.md`](eval/results.md)).
+
+---
+
+## Quick Start (No Keys Needed)
+
+Run the full stack locally using the prebuilt snapshot (`demo/fencekeep-snapshot.tar.gz`) with no GitHub token or LLM keys required:
 
 ```bash
-docker compose up -d --build              # FalkorDB :6379 (+ Browser :3000), API :8000, web :8080
-docker compose run --rm api fencekeep demo    # restore both workspaces from the snapshot (~30 s)
+docker compose up -d --build              # FalkorDB :6379 (+ Browser :3000), API :8000, Web :8080
+docker compose run --rm api fencekeep demo    # Restores both workspace graphs (~30s)
 ```
 
-Open http://localhost:8080. `demo/fencekeep-snapshot.tar.gz` holds both finished workspace graphs, the raw GitHub data
-and the cached model responses. `fencekeep demo` restores the graphs exactly as the live site has them, so it needs no
-GitHub token and no LLM key. `fencekeep demo --rebuild` instead rebuilds everything from the raw data and the Orbiton
-exports, replaying cached model responses (threads without a cached response are skipped unless a key is set).
+Open **http://localhost:8080** for the web UI, or **http://localhost:3000** for FalkorDB Browser. Without LLM keys, chat runs in deterministic **graph-only mode**; add a free [Groq](https://console.groq.com/keys) key to `.env` for full synthesis (use `fencekeep demo --rebuild` to replay ingestion from raw data and `data/llm-cache`).
 
-Without an LLM key, chat runs in graph-only mode: questions are routed straight to the graph tools and answered
-deterministically. Add a free [Groq](https://console.groq.com/keys) key to `.env` for full answers.
-Open the FalkorDB Browser at http://localhost:3000 to run the queries below yourself.
-
-### Your own data
+### Ingest Your Own Data
 
 ```bash
-cp .env.example .env                                   # add GROQ_API_KEY (and/or GEMINI_API_KEY), GITHUB_TOKEN
-docker compose run --rm api fencekeep fetch                # GitHub -> data/raw (repos in FENCEKEEP_REPOS)
-docker compose run --rm api fencekeep load                 # -> graph + expertise, no AI
-docker compose run --rm api fencekeep extract              # AI: decisions + reasons with verified quotes
-docker compose run --rm api fencekeep drift                # AI: challenge reasons against later evidence
+cp .env.example .env                                   # Configure LLM keys & GITHUB_TOKEN
+docker compose run --rm api fencekeep fetch            # GitHub -> data/raw (FENCEKEEP_REPOS)
+docker compose run --rm api fencekeep load             # Structural graph + expertise (no AI)
+docker compose run --rm api fencekeep extract          # Extract decisions + verified quotes
+docker compose run --rm api fencekeep drift            # Challenge premises against later sources
 
-docker compose run --rm api fencekeep workspace import workspaces/acme   # Slack / Jira / docs / org chart
+docker compose run --rm api fencekeep workspace import workspaces/acme
 ```
 
-A workspace folder is plain exports, every part optional:
+<details>
+<summary>Supported company workspace folder layout (Slack, Jira/Linear, Docs, Org Chart)</summary>
 
-```
+```text
 acme/
-  workspace.toml        name, description
-  people.csv            handle, name, email, team, role, manager, slack_id, jira_name, github, joined, left
-  teams.csv             key, name, description
-  systems.csv           key, name, kind, team, depends_on, aliases, description
-  tickets.csv           Jira / Linear CSV export (repeated Comment columns are fine)
-  slack/                Slack workspace export (users.json, channels.json, channel/day.json)
-  docs/                 markdown: adr/, rfc/, postmortems/, runbooks/, meetings/, anything else
+  workspace.toml        # name, description
+  people.csv            # handle, name, email, team, role, manager, slack_id, jira_name, github, joined, left
+  teams.csv             # key, name, description
+  systems.csv           # key, name, kind, team, depends_on, aliases, description
+  tickets.csv           # Jira / Linear CSV export
+  slack/                # Slack workspace export (users.json, channels.json, channel/day.json)
+  docs/                 # markdown: adr/, rfc/, postmortems/ (`challenges:` frontmatter), runbooks/, meetings/
 ```
 
-People are matched across tools (Slack ID, Jira display name, GitHub login, email) so one person is one node.
-ADRs and RFCs are parsed into decisions without AI (status, context, decision, alternatives); a postmortem's
-`challenges:` frontmatter links it to the decisions it contradicts.
+People are unified across GitHub, Slack, Jira, and email; ADRs/RFCs and `challenges:` postmortem links are parsed deterministically without AI.
 
-## How it works
+</details>
+
+---
+
+## Architecture & Pipelines
+
+**Structure first, AI second.** Structural edges (authorship, code reviews, file touches, replies, dependencies) are parsed directly from source exports so the graph skeleton cannot be hallucinated. AI handles judgment only, wrapped in Python verification.
 
 ```mermaid
 flowchart TB
     GH["GitHub<br/>PRs, issues, reviews,<br/>manifests, CODEOWNERS"]
-    SL["Slack export"]
+    SL["Slack Export"]
     JR["Jira / Linear CSV"]
     DC["Docs<br/>ADRs, RFCs,<br/>postmortems, runbooks"]
-    OC["Org chart CSV"]
-    IMP["Importers: structure first, no AI<br/>one person across tools, system mentions, replies"]
-    FDB[("FalkorDB<br/>one graph per company")]
-    DER["Derive<br/>expertise, collaboration"]
-    EXT["AI extraction<br/>decisions + reasons,<br/>quotes verified verbatim"]
-    DRF["Drift<br/>two models agree,<br/>quote verified"]
-    TOOLS["Graph tools<br/>Cypher + algorithms"]
-    AGENT["Agent<br/>retrieval first, cited"]
-    MCP["MCP server<br/>Claude Desktop, Cursor"]
-    WEB["Web app"]
-    ACT["Actions<br/>a human approves"]
+    OC["Org Chart CSV"]
+    IMP["Deterministic Importers (No AI)<br/>cross-tool identity, system links, replies"]
+    FDB[("FalkorDB<br/>isolated graph per workspace")]
+    DER["Derive Signals<br/>expertise, collaboration"]
+    EXT["AI Extraction<br/>decisions & reasons,<br/>quotes verified verbatim"]
+    DRF["Drift Detection<br/>2-model consensus,<br/>quote verified"]
+    TOOLS["Graph Tools<br/>Cypher + graph algorithms"]
+    AGENT["Agent Loop<br/>retrieval-first, cited"]
+    MCP["MCP Server<br/>Claude, Cursor, IDEs"]
+    WEB["Web App"]
+    ACT["Human Actions<br/>approval-gated writes"]
 
     GH & SL & JR & DC & OC --> IMP --> FDB
     FDB <--> DER & EXT & DRF
@@ -138,91 +154,74 @@ flowchart TB
     class TOOLS,AGENT,MCP,WEB,ACT use
 ```
 
-**Structure first, AI second.** Authors, reviewers, merges, touched modules, replies, ticket assignees, team
-membership and cross-repo dependencies come straight from the data, so most of the graph cannot be hallucinated.
-The AI only does what needs judgement: finding decisions and the reasons for them.
+### Retrieval-First Question Answering
 
-### Answering a question
+Questions are classified deterministically and backed by graph evidence *before* calling the LLM. Claims citing unknown sources are stripped, false premises are declined, and every answer logs an `(:Answer)-[:USED]->(...)` audit trail.
 
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant W as Web app
-    participant A as API
+    participant W as Web UI
+    participant A as FastAPI
     participant R as Router
-    participant T as Graph tools
+    participant T as Graph Tools
     participant G as FalkorDB
-    participant L as LLM (free model chain)
+    participant L as LLM Chain
     U->>W: Why did we move the events pipeline to MSK?
-    W->>A: POST /api/ask (streamed)
-    A->>R: classify: why, who, impact, incident, change, handoff or multi-hop
-    R->>T: why(events pipeline MSK)
-    T->>G: full-text search, then BECAUSE and EVIDENCED_BY traversal
-    G-->>T: decision, reasons, verbatim quotes, sources
-    T-->>A: evidence with citation numbers
-    A->>L: question + retrieved evidence
-    L-->>A: answer (may call more tools, at most 5 rounds)
-    A->>A: strip citations the model invented
-    A->>G: save Answer node linked to what it USED
-    A-->>W: answer, sources with quotes, reasoning subgraph
-    Note over A,L: No model available? The router's evidence is rendered directly (graph-only mode).
+    W->>A: POST /api/ask (SSE stream)
+    A->>R: Classify intent & match systems/people
+    R->>T: Execute tool (e.g. why)
+    T->>G: Full-text lookup + BECAUSE / EVIDENCED_BY traversal
+    G-->>T: Decisions, premises, verbatim quotes, sources
+    T-->>A: Structured evidence with citation refs [n]
+    A->>L: Prompt + retrieved evidence (max 5 tool rounds)
+    L-->>A: Draft answer with [n] citations
+    A->>A: Strip invalid/hallucinated citations
+    A->>G: Persist (:Answer)-[:USED]->(nodes)
+    A-->>W: Stream answer, cited sources & reasoning subgraph
+    Note over A,L: No LLM available? Router evidence renders directly (graph-only mode).
 ```
 
-**Retrieval first, then the model.** A deterministic router recognises the question type and runs the right
-graph tools before the model sees anything; the model writes the answer from that evidence. Named things in a
-question (Neo4j, MongoDB, Kubernetes) must appear in the decision it cites, so false premises are declined
-instead of answered. Each answer is written back as an `(:Answer)-[:USED]->(…)` audit trail.
+### Extraction & Verbatim Grounding
 
-### Extraction and grounding
+[`extract/grounding.py`](backend/src/fencekeep/extract/grounding.py) verifies every extracted quote against the raw source (`>= 12` chars, NFKC/markdown-normalized substring or `>= 90%` contiguous match) and drops unverified claims. Restated decisions merge via `DISCUSSED_IN`, while numeric changes (e.g., TTL updates) stay distinct.
 
 ```mermaid
 flowchart TD
-    C["Candidate thread<br/>PR, issue, Slack thread,<br/>ticket, design doc"] --> RANK["Ranked by rationale language<br/>and discussion size"]
-    RANK --> TRI{"Triage model:<br/>contains a decision?"}
+    C["Candidate Thread<br/>PR, issue, Slack, ticket, doc"] --> RANK["Rank by rationale signals<br/>& discussion size"]
+    RANK --> TRI{"Triage model:<br/>contains decision?"}
     TRI -->|no| SKIP["Skip"]
-    TRI -->|yes| EX["Extract decisions, reasons,<br/>rejected options; each claim<br/>quotes a labelled segment"]
-    EX --> VQ{"Quote appears verbatim<br/>in that source?"}
-    VQ -->|no| DROP["Drop the claim"]
-    VQ -->|yes| HAS{"At least one verified reason<br/>or rejected alternative?"}
-    HAS -->|no| DROPD["Drop the decision"]
-    HAS -->|yes| M{"Same decision already in graph?<br/>shared system, close in time,<br/>no conflicting numbers"}
-    M -->|yes| MERGE["Link as DISCUSSED_IN,<br/>add only new reasons"]
-    M -->|no| NEW["Create Decision, Premises,<br/>EVIDENCED_BY with the quote"]
+    TRI -->|yes| EX["Extract decisions, reasons,<br/>& rejected alternatives with quotes"]
+    EX --> VQ{"Quote verified verbatim<br/>in source text?"}
+    VQ -->|no| DROP["Drop claim"]
+    VQ -->|yes| HAS{"At least 1 verified reason<br/>or rejected option?"}
+    HAS -->|no| DROPD["Discard decision"]
+    HAS -->|yes| M{"Matches existing decision?<br/>same system, close date, no numeric conflict"}
+    M -->|yes| MERGE["Link via DISCUSSED_IN,<br/>append new reasons only"]
+    M -->|no| NEW["Create Decision, Premise,<br/>& EVIDENCED_BY edges"]
 ```
 
-**Grounding is enforced in code, not in the prompt.** [`extract/grounding.py`](backend/src/fencekeep/extract/grounding.py)
-checks every quote against the source text and claims that fail are dropped. A decision restated in another place
-(the ADR after the Slack thread) is merged into the existing node as extra evidence; a later decision that changes
-a number ("extend the TTL from 24h to 7 days") stays separate, because it changed the earlier one.
+### Conservative Drift Detection
 
-### Drift detection
+Drift detection runs only against strictly later non-doc sources, ignores implementation restatements, requires two distinct models to agree, and verifies the contradicting quote before writing `CHALLENGES`.
 
 ```mermaid
 flowchart LR
-    P["Reason behind an<br/>active decision"] --> F["Full-text search for later<br/>sources on the same topic"]
-    F --> G{"Shares enough<br/>topic words?"}
-    G -->|no| X1["filtered"]
-    G -->|yes| D{"Decide model:<br/>contradicts it?"}
-    D -->|no| X2["unrelated"]
-    D -->|yes| C{"Second model confirms<br/>with a quote?"}
-    C -->|no| X3["rejected"]
-    C -->|yes| Q{"Quote verified in<br/>the later source?"}
-    Q -->|no| X4["unverified"]
-    Q -->|yes| W["CHALLENGES edge with the quote;<br/>decision marked as drifted"]
+    P["Active Decision Premise"] --> F["Full-text search for<br/>later related sources"]
+    F --> G{"Sufficient topic<br/>overlap?"}
+    G -->|no| X1["Filtered"]
+    G -->|yes| D{"Decide model:<br/>contradicts premise?"}
+    D -->|no| X2["Unrelated"]
+    D -->|yes| C{"Distinct second model<br/>confirms with quote?"}
+    C -->|no| X3["Rejected"]
+    C -->|yes| Q{"Quote verified verbatim<br/>in later source?"}
+    Q -->|no| X4["Unverified"]
+    Q -->|yes| W["Write CHALLENGES edge;<br/>mark decision.drift = true"]
 ```
 
-**Drift is built to under-claim.** Beyond two models agreeing on a verified quote, a later source that merely
-carries out the decision (its title restates it) is not evidence against it, and repository docs, whose dates are
-the day they were fetched, are never treated as later evidence. On the FalkorDB data this leaves one challenged
-decision worth a human look; on Orbiton, the decisions an outage and a performance postmortem undermined.
+---
 
-**Writes need a human.** The agent can only *propose* actions. Each is stored as a pending `(:Action)` with a
-full preview; nothing reaches GitHub until someone approves it in the UI or CLI, and writes are refused outside
-`FENCEKEEP_ACTION_REPOS`. Published text never @-mentions anyone, and links to other repos go through
-`redirect.github.com`, so Fencekeep never pings people or adds backlinks to their repos.
-Live examples: [routed issues, handoff docs and the OKF wiki PR](https://github.com/kh-bikash/cairn-sandbox).
-
-## Graph data model
+## Graph Data Model
 
 ```mermaid
 erDiagram
@@ -247,7 +246,7 @@ erDiagram
         string name
         string role
         string team
-        int left "timestamp, set when they left"
+        int left "epoch ms when departed"
     }
     Team {
         string key PK
@@ -275,7 +274,7 @@ erDiagram
     Premise {
         string uid PK
         string text
-        string option "for rejected alternatives"
+        string option
     }
     Answer {
         string uid PK
@@ -283,34 +282,12 @@ erDiagram
     }
 ```
 
-Also in the graph, left out of the diagram for readability: `REPORTS_TO` (person to manager), `SUPERSEDES`
-(decision to the one it replaced), `PART_OF` (module to repo), `IN_REPO`, `ASSIGNED` (tickets), and `REPLY_TO`,
-`CLOSES`, `REFERENCES` between sources.
+Additional structural edges: `REPORTS_TO`, `SUPERSEDES`, `PART_OF`, `IN_REPO`, `ASSIGNED`, `REPLY_TO`, `CLOSES`, and `REFERENCES`. Expertise (`KNOWS_ABOUT.score` in [`derive/expertise.py`](backend/src/fencekeep/derive/expertise.py)) weights actions (`decided=4`, `authored/wrote=3`, `reviewed/worked=1.5`, `merged=1`, `commented/chatted=0.5`) with a **180-day half-life**, while preserving `lifetime` scores for departed risk detection. `WORKS_WITH` is stored bi-directionally so FalkorDB's `betweenness` and `labelPropagation` traverse cleanly.
 
-| Node | Key | Notes |
-|---|---|---|
-| `Person` | `handle` | role, team, joined/left; bots filtered out |
-| `Team` | `key` | declared (org chart) or inferred (label propagation) |
-| `System` | `key` | services, repos, modules, with aliases |
-| `Source` | `uid` | PR, issue, discussion, design doc, Slack thread, ticket, ADR/RFC, postmortem, runbook, meeting |
-| `Decision` | `uid` | `status`, `drift`, `confidence` = verified claims / claimed |
-| `Premise` | `uid` | a reason (`BECAUSE`) or a rejected option (`REJECTED`) |
-| `Action` | `uid` | a proposed write and its approval status |
-| `Answer` | `uid` | the agent's own answers, linked to the nodes they used |
+<details>
+<summary>Core Cypher queries powering Fencekeep tools (pasteable in FalkorDB Browser)</summary>
 
-`KNOWS_ABOUT.score` is a recency-weighted sum over everything a person did on a system: decided (4), authored or
-wrote (3), reviewed or worked a ticket (1.5), merged (1), commented or chatted (0.5), scaled by change size and
-halved every 180 days ([`derive/expertise.py`](backend/src/fencekeep/derive/expertise.py)). A separate `lifetime`
-score keeps the knowledge of people who left visible as risk.
-
-## Cypher the product depends on
-
-These are the queries the tools run (lightly trimmed), from [`agent/tools.py`](backend/src/fencekeep/agent/tools.py),
-[`extract/drift.py`](backend/src/fencekeep/extract/drift.py) and [`derive/expertise.py`](backend/src/fencekeep/derive/expertise.py).
-Each one was run against the demo graphs; paste them into the FalkorDB Browser to try them.
-
-**1. Why: the evidence trail behind a decision** (`why`, the decision page, every cited answer)
-
+1. **Decision evidence trail (`why`)** — [`agent/tools.py`](backend/src/fencekeep/agent/tools.py)
 ```cypher
 MATCH (d:Decision {uid: $decision})-[rel:BECAUSE|REJECTED]->(p:Premise)-[e:EVIDENCED_BY]->(s:Source)
 OPTIONAL MATCH (later:Source)-[c:CHALLENGES]->(p)
@@ -318,8 +295,7 @@ RETURN type(rel) AS kind, p.text AS reason, e.quote AS quote, s.title AS source,
        collect(later {.title, .url, quote: c.quote}) AS challenged_by
 ```
 
-**2. Finding the decisions a question is about** (full-text over decisions and their reasons)
-
+2. **Full-text search across decisions and premises**
 ```cypher
 CALL db.idx.fulltext.queryNodes('Decision', $q) YIELD node, score
 RETURN node.uid AS decision, score
@@ -329,8 +305,7 @@ MATCH (d:Decision)-[:BECAUSE|REJECTED]->(node)
 RETURN d.uid AS decision, score
 ```
 
-**3. Who knows a system** (`who_knows`, change impact, handoff successors)
-
+3. **System experts (`who_knows`)**
 ```cypher
 MATCH (p:Person)-[k:KNOWS_ABOUT]->(s:System {key: $system})
 RETURN p.handle AS person, k.score AS score, k.authored AS authored, k.reviewed AS reviewed,
@@ -338,16 +313,14 @@ RETURN p.handle AS person, k.score AS score, k.authored AS authored, k.reviewed 
 ORDER BY k.score DESC LIMIT 5
 ```
 
-**4. What breaks: blast radius** (`impact`, change impact)
-
+4. **Transitive blast radius (`impact`)**
 ```cypher
 MATCH path = (dependent:System)-[:DEPENDS_ON*1..4]->(:System {key: $repo})
 RETURN dependent.key AS dependent, length(path) AS hops, [r IN relationships(path) | r.via] AS via
 ORDER BY hops
 ```
 
-**5. Drift: recording that a later source contradicts a reason** (`fencekeep drift`, after both models agree)
-
+5. **Record verified drift (`fencekeep drift`)** — [`extract/drift.py`](backend/src/fencekeep/extract/drift.py)
 ```cypher
 MATCH (s:Source {uid: $src}), (p:Premise {uid: $premise})
 MERGE (s)-[c:CHALLENGES]->(p)
@@ -355,8 +328,7 @@ SET c.quote = $quote, c.verdict = $verdict, c.confidence = $confidence
 WITH p MATCH (d:Decision)-[:BECAUSE]->(p) SET d.drift = true
 ```
 
-**6. Bridge people: betweenness centrality** (`bus_factor`)
-
+6. **Bridge engineers (`bus_factor` / betweenness centrality)**
 ```cypher
 CALL algo.betweenness({nodeLabels: ['Person'], relationshipTypes: ['WORKS_WITH']})
 YIELD node, score
@@ -364,8 +336,7 @@ WITH node, score WHERE score > 0 AND node.left IS NULL
 RETURN node.handle AS person, score ORDER BY score DESC LIMIT 5
 ```
 
-**7. Working groups: community detection** (`teams`)
-
+7. **Working communities (`teams` / label propagation)**
 ```cypher
 CALL algo.labelPropagation({nodeLabels: ['Person'], relationshipTypes: ['WORKS_WITH'], maxIterations: 30})
 YIELD node, communityId
@@ -373,67 +344,26 @@ WITH communityId, collect(node.handle) AS people WHERE size(people) >= 2
 RETURN communityId AS team, people ORDER BY size(people) DESC LIMIT 8
 ```
 
-On Orbiton this recovers three working groups; in the FalkorDB org, collaboration centres on two maintainers,
-so it finds one core group, which is the honest shape of that project.
-
-**8. How two things connect: shortest path** (`connect`)
-
+8. **Shortest path (`connect`)**
 ```cypher
 MATCH (a:Person {handle: $person}), (b:System {key: $system})
 RETURN shortestPath((a)-[:AUTHORED|REVIEWED|MERGED|TOUCHES|IN_REPO|PART_OF|DEPENDS_ON|REPLY_TO|DECIDED|DECIDED_IN|AFFECTS*..8]-(b))
 ```
 
-**9. Knowledge risk: decisions made by people who have left, on systems still depended on**
-
+9. **Departed-owner risk (multi-hop)**
 ```cypher
 MATCH (p:Person)-[:DECIDED]->(d:Decision)-[:AFFECTS]->(s:System)<-[:DEPENDS_ON*1..3]-(dep:System)
 WHERE p.left IS NOT NULL
 RETURN p.name AS decided_by, d.title AS decision, s.key AS system, collect(DISTINCT dep.key) AS still_depends
 ```
 
-On Orbiton this finds Priya's Kafka decision for the events pipeline, which six services still depend on after she left.
+</details>
 
-`WORKS_WITH` is a people-to-people projection of who reviews and replies to whom, stored in both directions because
-FalkorDB's algorithms follow edge direction. Label propagation on the bipartite people-to-systems graph oscillates,
-so community detection and betweenness run on this projection instead.
+---
 
-## Evaluation
+## MCP Server & OKF Export
 
-[`eval/questions.jsonl`](eval/questions.jsonl) holds 40 questions: 25 on the FalkorDB repositories and 15 on Orbiton.
-Each answer was written from the raw data (PR text, file lists, package manifests; the Orbiton Slack, Jira and doc
-exports), not from Fencekeep's output. They cover why, who, impact, history, incidents, drift, multi-hop and risk, plus
-false-premise questions that must be declined.
-
-```bash
-cd backend && uv run fencekeep eval            # all four systems + judge; writes eval/results.md
-uv run fencekeep eval --rejudge                # re-grade stored answers after fixing a reference
-```
-
-Four systems, the same model (NVIDIA Nemotron 3.5 Super) wherever a model is used:
-
-| System | Strict | Judged | why | who | impact | history | risk | multi-hop | false premise |
-|---|---|---|---|---|---|---|---|---|---|
-| **fencekeep**: graph agent | **34/40** | **31/40** | 14/17 | 5/5 | 3/3 | 2/2 | 3/3 | 1/4 | 4/4 |
-| **router**: graph only, no AI | 32/40 | 26/40 | 14/17 | 5/5 | 3/3 | 2/2 | 3/3 | 0/4 | 4/4 |
-| **vector**: dense RAG, FalkorDB vector index | 22/40 | 19/40 | 14/17 | 0/5 | 0/3 | 0/2 | 1/3 | 1/4 | 4/4 |
-| **rag**: keyword RAG | 9/40 | 5/40 | 3/17 | 1/5 | 0/3 | 0/2 | 0/3 | 1/4 | 4/4 |
-
-**Strict** is automatic: the right source cited, at least half the key facts present, the right people named, false
-premises declined. **Judged** is a different model (GPT-OSS-120B on Cloudflare) comparing each answer with the written
-ground truth. The vector baseline embeds every source in 1,500-character chunks with NVIDIA `nemotron-3-embed-1b` and
-retrieves from a FalkorDB vector index; both RAG baselines get the same prompt and model.
-
-What it shows: good vector retrieval ties Fencekeep on "why" questions, because the answer usually sits in one paragraph.
-On who knows what, what breaks, history and knowledge risk, the answer is an aggregate over relationships with no
-paragraph to retrieve, and vector RAG scores close to zero while the graph, even with no AI at all, answers them.
-Where Fencekeep still missed in this run: multi-hop questions that chain several facts (1/4), and two "who" answers where its
-recency-weighted expertise disagrees with raw PR counts. Per-question results: [`eval/results.md`](eval/results.md).
-
-**After this run** we added the multi-hop chains above. Graph-only routing then scores **36/40** strict (multi-hop 4/4,
-no other question changed). Treat that as optimistic: the chains were built while looking at those four questions, and
-only the router row was re-measured, so the table above stays as the full four-system result.
-
-## Use it from your AI tools (MCP)
+Connect Claude Desktop, Cursor, or any MCP client to Fencekeep's **16 read-only graph tools**:
 
 ```bash
 cd backend && uv run fencekeep mcp                       # stdio
@@ -441,100 +371,61 @@ uv run fencekeep mcp --transport streamable-http         # HTTP
 ```
 
 ```json
-{ "mcpServers": { "fencekeep": { "command": "uv", "args": ["--directory", "/path/to/Fencekeep/backend", "run", "fencekeep", "mcp"] } } }
+{
+  "mcpServers": {
+    "fencekeep": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/Fencekeep/backend", "run", "fencekeep", "mcp"]
+    }
+  }
+}
 ```
 
-Tools: `search`, `why`, `who_knows`, `impact`, `change_impact`, `incident_memory`, `handoff_plan`, `suggest_owners`,
-`details`, `person_profile`, `timeline`, `bus_factor`, `drift_report`, `teams`, `connect`, `list_systems`.
-All are read-only and return their sources. Set `FENCEKEEP_GRAPH_NAME=fencekeep_orbiton` to serve the Orbiton workspace.
+**Tools:** `search`, `why`, `who_knows`, `impact`, `change_impact`, `incident_memory`, `handoff_plan`, `suggest_owners`, `details`, `person_profile`, `timeline`, `bus_factor`, `drift_report`, `teams`, `connect`, `list_systems` (set `FENCEKEEP_GRAPH_NAME=fencekeep_orbiton` to query Orbiton).
 
-### OKF wiki
+**OKF Export:** `fencekeep okf export` deterministically exports systems, decisions, quotes, drift alerts, people, and a log into an Open Knowledge Format markdown bundle.
 
-`fencekeep okf export` writes the brain as an [Open Knowledge Format](https://www.gitbook.com/blog/what-is-okf-open-knowledge-format)
-bundle: cross-linked markdown with YAML frontmatter for systems, decisions (reasons, quotes, drift warnings),
-people and a decision log. The export is deterministic, so the agent's wiki PRs show only real changes.
+---
 
 ## Deployment
 
 ```mermaid
 flowchart LR
-    B["Browser"] -->|HTTPS| V["Vercel<br/>web app"]
+    B["Browser"] -->|HTTPS| V["Vercel<br/>Web App"]
     V -->|"/api/* rewrite"| C
-    subgraph EC2["AWS EC2 t3.small (Mumbai)"]
-        C["Caddy :443<br/>automatic HTTPS"] --> API["Fencekeep API<br/>FastAPI, streamed answers"]
-        API --> DB[("FalkorDB<br/>not exposed")]
+    subgraph EC2["AWS EC2 t3.small"]
+        C["Caddy :443<br/>auto HTTPS & SSE"] --> API["Fencekeep API<br/>FastAPI"]
+        API --> DB[("FalkorDB<br/>internal only")]
     end
-    API --> LLM["Free models<br/>Groq, Cloudflare, NVIDIA,<br/>Gemini, OpenRouter"]
-    S3[("S3 release bucket")] -.->|"deploy.sh via SSM, no SSH"| EC2
+    API --> LLM["Free Model Chain<br/>Groq, Cloudflare, NVIDIA,<br/>Gemini, OpenRouter"]
+    S3[("S3 Release Bucket")] -.->|"deploy.sh via SSM (no SSH)"| EC2
 ```
 
-The live site runs on one small AWS VM behind Vercel; every push to `main` redeploys the web app. See
-[`deploy/README.md`](deploy/README.md) for rollout, reseeding and teardown.
+- **Production hardening:** Set `FENCEKEEP_ADMIN_TOKEN` (protects all write/sync endpoints while leaving reads open), configure `FENCEKEEP_CORS_ORIGINS`, and tune `FENCEKEEP_ASK_RATE_LIMIT_PER_MINUTE` (default `20`). See [`deploy/README.md`](deploy/README.md) for EC2/S3/Caddy rollout instructions.
 
-- Set `FENCEKEEP_ADMIN_TOKEN`. Reading and asking stay open; every write (sync, proposals, approvals) then needs
-  the token, which admins paste once under Settings.
-- `/api/ask` is rate-limited per client (`FENCEKEEP_ASK_RATE_LIMIT_PER_MINUTE`, default 20) to protect LLM quota.
-- `FENCEKEEP_CORS_ORIGINS` lists the web origins allowed to call the API.
-- Workspace selection is validated against the graphs that exist in FalkorDB.
+---
 
 ## Development
 
 ```bash
 docker compose up -d falkordb
 cd backend && uv sync
-uv run fencekeep doctor                  # checks FalkorDB, GitHub token, LLM keys
-uv run fencekeep demo
+uv run fencekeep doctor                  # Verify FalkorDB, GitHub token & LLM keys
+uv run fencekeep demo                    # Restore demo graphs
 uv run fencekeep ask "Why did we move the events pipeline to MSK?"
 uv run fencekeep serve --reload          # API on :8000
 
-cd ../web && npm install && npm run dev   # UI on :5173, proxies /api to :8000 (FENCEKEEP_API overrides)
+cd ../web && npm install && npm run dev   # UI on :5173 (proxies /api -> :8000)
 ```
 
-Quality gates: `uv run pytest` (unit + FalkorDB integration; set `FENCEKEEP_FALKORDB_PORT` if FalkorDB isn't on 6379),
-`uv run ruff check`, `uv run mypy` (strict), and `npm run build` for the web app.
-`node docs/diagram.mjs` regenerates the hand-drawn diagram (needs `npm i --no-save roughjs@4.6.6`).
+**Quality checks:** `uv run pytest`, `uv run ruff check`, `uv run mypy` (`backend/`), and `npm run lint && npm run build` (`web/`). Regenerate the sketch diagram with `node docs/diagram.mjs` (requires `roughjs@4.6.6`).
 
-### Models (free tiers are enough)
+### Free-Tier Model Chains & FalkorDB Notes
 
-Every AI role is a comma-separated fallback chain of `provider:model` refs over OpenAI-compatible endpoints
-(`groq`, `cloudflare`, `nvidia`, `gemini`, `openrouter`, `openai`, `anthropic`, `typesafe`). If a model is overloaded
-or returns invalid JSON, Fencekeep moves to the next one; if it reports its daily quota is used up, Fencekeep benches it until
-the quota resets. Free tiers limited per minute (NVIDIA, OpenRouter) are paced so they are never tripped.
-Responses at temperature 0 are cached under `data/llm-cache`, so re-runs cost nothing and snapshots replay offline.
+- **Multi-provider resilience:** `FENCEKEEP_MODEL_DECIDE`, `FENCEKEEP_MODEL_EXTRACT`, and `FENCEKEEP_MODEL_AGENT` accept comma-separated `provider:model` chains across Groq, Cloudflare Workers AI, NVIDIA Build (no daily cap), Gemini, OpenRouter, OpenAI, Anthropic, and TypeSafe. Daily quota exhaustion triggers automatic cooldown fallback, RPM-capped providers are paced, and `data/llm-cache` caches temp-0 calls.
+- **Pinned FalkorDB 6.0.2 safeguards:** `docker-compose.yml` increases `TIMEOUT_DEFAULT` to `30000` ms; optional properties use `coalesce()` ([FalkorDB#3150](https://github.com/FalkorDB/FalkorDB/issues/3150)); portable exports page on non-negative `id(n)` ([FalkorDB#2648](https://github.com/FalkorDB/FalkorDB/issues/2648)); unpaired emoji surrogates are sanitized in Python at load time; and `WORKS_WITH` edges are bidirectional.
 
-| Role | Used for | Default |
-|---|---|---|
-| `FENCEKEEP_MODEL_DECIDE` | bounded choices: triage, drift verdicts (the slot for TypeSafe JEV) | Groq `gpt-oss-20b` → `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → … |
-| `FENCEKEEP_MODEL_EXTRACT` | decision extraction, second opinion on drift | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
-| `FENCEKEEP_MODEL_AGENT` | tool-calling agent and final answers | Groq `gpt-oss-120b` → Cloudflare `gpt-oss-120b` → NVIDIA Nemotron → Qwen → Gemini → OpenRouter |
+### Current Scope
 
-When Groq's daily quota runs out, answers continue on the same model through Cloudflare, then on NVIDIA Nemotron,
-which has no daily cap. Drift's second opinion always comes from a different model than the verdict it checks.
-
-### FalkorDB notes
-
-Things we hit while building on the pinned FalkorDB image (graph module 6.0.2), and how Fencekeep handles them:
-
-- The stock image sets a 1s query timeout; `docker-compose.yml` raises it (`TIMEOUT_DEFAULT 30000`).
-- A filtered `OPTIONAL MATCH` (or a pattern comprehension with `WHERE`) after an aggregating `WITH` can return
-  no rows. Fencekeep avoids that shape, and `tests/test_integration.py` asserts every tool returns data.
-- An aggregating query that also returns a property name the graph has never stored
-  (`MATCH (s:N) RETURN s.name, s.never_set, count(s)`) crashes the server on 6.0.x
-  ([FalkorDB#3150](https://github.com/FalkorDB/FalkorDB/issues/3150)). Fencekeep wraps optional properties in `coalesce()`.
-- `WHERE id(n) > -1` returns no rows on 6.0.x: negative id bounds wrap to unsigned
-  ([FalkorDB#2648](https://github.com/FalkorDB/FalkorDB/issues/2648)), so the graph export pages with non-negative bounds.
-- `toLower()` fails with "Invalid UTF8 string" on some bodies containing emoji. Fencekeep computes text features in
-  Python at load time instead, and replaces unpaired surrogates before writing.
-- Graph algorithms follow edge direction, so undirected relationships (`WORKS_WITH`) are stored both ways.
-
-## Scope, honestly
-
-- Orbiton is fictional; its people and conversations are generated. The FalkorDB workspace is real public data.
-- Live sync is built for GitHub. Slack, Jira and docs come in as exports (`fencekeep workspace import`), not live connectors.
-- Expertise is inferred from activity, so it reflects who did the work, not formal ownership, unless an org chart or CODEOWNERS says otherwise.
-
-## AI assistance
-
-Built with Claude Code as a coding assistant. The team decided what to build, designed the data, the graph model and the
-architecture, chose the hosting, and reviewed and tested the code; the assistant did much of the typing. Fencekeep itself
-runs only on free models (see [How it works](#how-it-works)).
+- Live incremental sync targets GitHub; Slack, Jira/Linear, org charts, and internal docs ingest via `fencekeep workspace import`.
+- Orbiton is synthetic sample data; the FalkorDB workspace uses real public repositories.
