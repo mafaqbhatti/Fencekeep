@@ -366,10 +366,11 @@ def bootstrap(
     sample: Annotated[str, typer.Option()] = "workspaces/orbiton",
 ) -> None:
     """Build the demo workspaces only if FalkorDB has none yet (safe to run on every container start)."""
+    from fencekeep.graph.client import GraphStore
     from fencekeep.workspaces import graph_names
 
     s = get_settings()
-    if s.graph_name in graph_names(s):
+    if s.graph_name in graph_names(s) and GraphStore(s).counts()["nodes"]:
         console.print(f"graph {s.graph_name} exists; nothing to do")
         return
     demo(src=src, sample=sample)
