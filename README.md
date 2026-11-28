@@ -2,12 +2,15 @@
 
 **The company brain that remembers *why*.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-fencekeep.vercel.app-111827?logo=vercel&logoColor=white)](https://fencekeep.vercel.app/)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FalkorDB](https://img.shields.io/badge/Graph%20DB-FalkorDB-F97316)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 ![React 19](https://img.shields.io/badge/UI-React%2019-61DAFB?logo=react&logoColor=black)
 ![MCP](https://img.shields.io/badge/Protocol-MCP-6D28D9)
 ![Benchmark](https://img.shields.io/badge/Eval-34%2F40%20Strict%20(vs%2022%2F40%20RAG)-047857)
+
+**Live Demo:** https://fencekeep.vercel.app/ *(no sign-up; switch between the **FalkorDB** and **Orbiton** workspaces in the sidebar)*
 
 Engineering teams rarely lose their code — they lose the **context behind it**. Decisions settle inside Slack threads, PR reviews, Jira tickets, and design docs, then disappear as threads scroll away and engineers move on. Years later, someone refactors "weird" logic and triggers an outage.
 
