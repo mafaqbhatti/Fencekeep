@@ -22,13 +22,13 @@ export function SourcePage({ uid }: { uid: string }) {
           {data.author && (
             <span>
               · by{' '}
-              <a href={href('people', data.author)} className="text-accent hover:underline">
+              <a href={href('people', data.author)} className="text-accent-ink hover:underline">
                 {data.author}
               </a>
             </span>
           )}
           {data.external_url && (
-            <a href={data.external_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent hover:underline">
+            <a href={data.external_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent-ink hover:underline">
               · Open original <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           )}
@@ -38,7 +38,7 @@ export function SourcePage({ uid }: { uid: string }) {
       {data.parent && (
         <p className="mb-4 text-sm text-muted">
           Reply in{' '}
-          <a href={href('source', data.parent.uid)} className="text-accent hover:underline">
+          <a href={href('source', data.parent.uid)} className="text-accent-ink hover:underline">
             {data.parent.title}
           </a>
         </p>
@@ -47,8 +47,8 @@ export function SourcePage({ uid }: { uid: string }) {
       {(data.decisions.length > 0 || data.challenges.length > 0) && (
         <div className="mb-5 space-y-2">
           {data.decisions.map((d) => (
-            <a key={d.uid} href={href('decisions', d.uid)} className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-fg hover:opacity-90">
-              <Landmark className="h-4 w-4 text-accent" />
+            <a key={d.uid} href={href('decisions', d.uid)} className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent-soft px-3 py-2 text-sm text-fg hover:opacity-90">
+              <Landmark className="h-4 w-4 text-accent-ink" />
               <span className="flex-1">{d.title}</span>
               <span className="text-xs text-muted">{d.role}</span>
             </a>

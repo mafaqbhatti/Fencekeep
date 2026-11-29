@@ -28,7 +28,7 @@ export function Markdown({ text, citations = [], onCite, className }: Props) {
                   type="button"
                   onClick={() => onCite?.(c)}
                   title={`${c.title}${c.quote ? `\n\n“${c.quote}”` : ''}`}
-                  className="mx-0.5 inline-flex h-[1.2rem] min-w-[1.2rem] -translate-y-px items-center justify-center rounded-md bg-accent-soft px-1 align-middle font-mono text-[10.5px] font-semibold text-accent hover:opacity-80"
+                  className="mx-0.5 inline-flex h-[1.2rem] min-w-[1.2rem] -translate-y-px items-center justify-center rounded-md border border-accent/30 bg-accent-soft px-1 align-middle font-mono text-[10.5px] font-semibold text-accent-ink transition hover:bg-accent hover:text-accent-fg"
                 >
                   {c.ref}
                 </button>

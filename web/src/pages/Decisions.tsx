@@ -98,7 +98,7 @@ function DecisionDetailView({ uid, theme }: { uid: string; theme: Theme }) {
           <span>Decided {d.date}</span>
           <span>
             · in{' '}
-            <a href={thread.href} target={thread.external ? '_blank' : undefined} rel="noreferrer" className="text-accent hover:underline">
+            <a href={thread.href} target={thread.external ? '_blank' : undefined} rel="noreferrer" className="text-accent-ink hover:underline">
               {d.thread?.title ?? d.decided_in}
             </a>
           </span>
@@ -122,8 +122,8 @@ function DecisionDetailView({ uid, theme }: { uid: string; theme: Theme }) {
             return (
               <Card key={i} className="p-4">
                 <p className="text-sm font-medium text-fg">{p.claim}</p>
-                <blockquote className="mt-2 border-l-2 border-accent/50 pl-3 text-[13px] leading-relaxed text-muted">“{p.quote}”</blockquote>
-                <a href={src.href} target={src.external ? '_blank' : undefined} rel="noreferrer" className="mt-2 inline-block text-xs text-accent hover:underline">
+                <blockquote className="mt-2 border-l-2 border-accent/60 pl-3 text-[13px] leading-relaxed text-muted">“{p.quote}”</blockquote>
+                <a href={src.href} target={src.external ? '_blank' : undefined} rel="noreferrer" className="mt-2 inline-block text-xs font-medium text-accent-ink hover:underline">
                   {titleOf(p.source)}
                 </a>
                 {p.challenged_by?.map((c, j) => {

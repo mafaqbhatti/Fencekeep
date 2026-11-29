@@ -76,7 +76,7 @@ export function ChangePage({ initial, theme }: { initial: string | null; theme: 
   const d = result?.data
   return (
     <Shell
-      icon={<GitCompareArrows className="h-5 w-5 text-accent" />}
+      icon={<GitCompareArrows className="h-5 w-5 text-accent-ink" />}
       title="Change impact"
       subtitle="Before you change a service, table or API: what depends on it, which decisions it touches, and who needs to know."
       form={
@@ -185,7 +185,7 @@ export function IncidentPage({ theme }: { theme: Theme }) {
   const d = result?.data
   return (
     <Shell
-      icon={<Siren className="h-5 w-5 text-accent" />}
+      icon={<Siren className="h-5 w-5 text-accent-ink" />}
       title="Incident memory"
       subtitle="Describe what's broken. Fencekeep finds similar past incidents, what fixed them, who handled them, and runbooks that may be out of date."
       form={
@@ -299,7 +299,7 @@ export function HandoffPage({ initial, theme }: { initial: string | null; theme:
   const d = result?.data
   return (
     <Shell
-      icon={<UserRoundMinus className="h-5 w-5 text-accent" />}
+      icon={<UserRoundMinus className="h-5 w-5 text-accent-ink" />}
       title="Handoff"
       subtitle="Before someone leaves or goes on leave: what only they know, who should take it over, and what to read first."
       form={
@@ -428,7 +428,7 @@ export function GuardPage({ theme }: { theme: Theme }) {
   const verdict = d ? VERDICT[d.verdict] : null
   return (
     <Shell
-      icon={<ShieldCheck className="h-5 w-5 text-accent" />}
+      icon={<ShieldCheck className="h-5 w-5 text-accent-ink" />}
       title="Decision guard"
       subtitle="Paste a new PR or ticket. Fencekeep checks it against the decisions already made on the systems it touches and warns before one is undone by accident."
       form={

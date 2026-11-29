@@ -1,84 +1,146 @@
 @import 'tailwindcss';
 
-/* Design tokens. Light is the default; dark follows the OS or the header toggle. */
+/*
+ * 3-Color Brand Palette Tokens (strictly built around #003135, #0FA4AF, #964734)
+ * - #003135: Deep Abyssal Teal (structure, dark canvas, light high-contrast ink)
+ * - #0FA4AF: Cyan Teal (primary interactive accent, focus rings, links, highlights)
+ * - #964734: Terracotta Copper (warm contrast: drift/warnings, secondary accent)
+ */
 :root {
-  --bg: #fafaf9;
+  --brand-deep: #003135;
+  --brand-cyan: #0fa4af;
+  --brand-copper: #964734;
+
+  /* Surfaces & lines */
+  --bg: color-mix(in oklab, var(--brand-cyan) 4%, #ffffff 96%);
   --surface: #ffffff;
-  --surface-2: #f5f5f4;
-  --line: #e7e5e4;
-  --line-strong: #d6d3d1;
-  --fg: #1c1917;
-  --muted: #78716c;
-  --faint: #a8a29e;
-  --accent: #0f766e;
-  --accent-fg: #ffffff;
-  --accent-soft: #e6f4f1;
-  --danger: #b91c1c;
-  --danger-soft: #fdecec;
-  --warn: #b45309;
-  --warn-soft: #fdf3e2;
-  --ok: #15803d;
-  --ok-soft: #e8f5ec;
-  --graph-person: #c2410c;
-  --graph-system: #0f766e;
-  --graph-module: #5eaaa2;
-  --graph-source: #6366f1;
-  --graph-issue: #db2777;
-  --graph-decision: #15803d;
-  --graph-drift: #dc2626;
-  --graph-premise: #65a30d;
-  --graph-team: #7c3aed;
-  --graph-edge: #d6d3d1;
-  --graph-label-bg: rgba(255, 255, 255, 0.85);
-  --graph-label: #44403c;
+  --surface-2: color-mix(in oklab, var(--brand-deep) 5%, #ffffff 95%);
+  --rail-bg: var(--brand-deep);
+  --rail-surface: color-mix(in oklab, var(--brand-deep) 82%, #ffffff 18%);
+  --rail-line: color-mix(in oklab, var(--brand-cyan) 22%, var(--brand-deep) 78%);
+  --rail-fg: #f1f8f9;
+  --rail-muted: color-mix(in oklab, #ffffff 70%, var(--brand-cyan) 30%);
+
+  --line: color-mix(in oklab, var(--brand-deep) 13%, #ffffff 87%);
+  --line-strong: color-mix(in oklab, var(--brand-deep) 26%, #ffffff 74%);
+
+  /* Typography */
+  --fg: var(--brand-deep);
+  --muted: color-mix(in oklab, var(--brand-deep) 68%, #ffffff 32%);
+  --faint: color-mix(in oklab, var(--brand-deep) 48%, #ffffff 52%);
+
+  /* Primary interactive accent (#003135 ink on #0FA4AF = 4.69:1 AA contrast) */
+  --accent: var(--brand-cyan);
+  --accent-ink: color-mix(in oklab, var(--brand-cyan) 45%, var(--brand-deep) 55%);
+  --accent-fg: var(--brand-deep);
+  --accent-soft: color-mix(in oklab, var(--brand-cyan) 14%, #ffffff 86%);
+
+  /* Warm copper secondary / status accents */
+  --copper: var(--brand-copper);
+  --copper-soft: color-mix(in oklab, var(--brand-copper) 13%, #ffffff 87%);
+
+  --danger: var(--brand-copper);
+  --danger-soft: color-mix(in oklab, var(--brand-copper) 13%, #ffffff 87%);
+  --warn: color-mix(in oklab, var(--brand-copper) 88%, #000000 12%);
+  --warn-soft: color-mix(in oklab, var(--brand-copper) 11%, #ffffff 89%);
+  --ok: color-mix(in oklab, var(--brand-cyan) 50%, var(--brand-deep) 50%);
+  --ok-soft: color-mix(in oklab, var(--brand-cyan) 14%, #ffffff 86%);
+
+  /* Graph canvas tokens unified into the teal + cyan + copper palette */
+  --graph-person: var(--brand-copper);
+  --graph-system: var(--brand-deep);
+  --graph-module: var(--brand-cyan);
+  --graph-source: color-mix(in oklab, var(--brand-deep) 55%, var(--brand-cyan) 45%);
+  --graph-issue: color-mix(in oklab, var(--brand-copper) 72%, #ffffff 28%);
+  --graph-decision: color-mix(in oklab, var(--brand-cyan) 70%, var(--brand-deep) 30%);
+  --graph-drift: var(--brand-copper);
+  --graph-premise: color-mix(in oklab, var(--brand-cyan) 80%, #ffffff 20%);
+  --graph-team: color-mix(in oklab, var(--brand-deep) 78%, var(--brand-copper) 22%);
+  --graph-edge: color-mix(in oklab, var(--brand-deep) 24%, #ffffff 76%);
+  --graph-label-bg: rgba(255, 255, 255, 0.9);
+  --graph-label: var(--brand-deep);
+
+  --scrollbar-thumb: color-mix(in oklab, var(--brand-deep) 32%, #ffffff 68%);
+  --scrollbar-track: var(--surface-2);
+
   color-scheme: light;
+  accent-color: var(--accent-ink);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 :root[data-theme='dark'] {
-  --bg: #0c0a09;
-  --surface: #161412;
-  --surface-2: #1d1a18;
-  --line: #292524;
-  --line-strong: #3a3532;
-  --fg: #f5f5f4;
-  --muted: #a8a29e;
-  --faint: #78716c;
-  --accent: #2dd4bf;
-  --accent-fg: #042f2e;
-  --accent-soft: rgba(45, 212, 191, 0.12);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.12);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.12);
-  --ok: #4ade80;
-  --ok-soft: rgba(74, 222, 128, 0.12);
-  --graph-person: #fb923c;
-  --graph-system: #2dd4bf;
-  --graph-module: #5eead4;
-  --graph-source: #818cf8;
-  --graph-issue: #f472b6;
-  --graph-decision: #4ade80;
-  --graph-drift: #f87171;
-  --graph-premise: #a3e635;
-  --graph-team: #a78bfa;
-  --graph-edge: #3a3532;
-  --graph-label-bg: rgba(12, 10, 9, 0.8);
-  --graph-label: #e7e5e4;
+  --bg: color-mix(in oklab, var(--brand-deep) 88%, #000000 12%);
+  --surface: var(--brand-deep);
+  --surface-2: color-mix(in oklab, var(--brand-deep) 88%, #ffffff 12%);
+  --rail-bg: color-mix(in oklab, var(--brand-deep) 76%, #000000 24%);
+  --rail-surface: var(--brand-deep);
+  --rail-line: color-mix(in oklab, var(--brand-cyan) 22%, var(--brand-deep) 78%);
+  --rail-fg: #edf7f8;
+  --rail-muted: color-mix(in oklab, #ffffff 68%, var(--brand-cyan) 32%);
+
+  --line: color-mix(in oklab, var(--brand-cyan) 20%, var(--brand-deep) 80%);
+  --line-strong: color-mix(in oklab, var(--brand-cyan) 38%, var(--brand-deep) 62%);
+
+  --fg: #eef7f8;
+  --muted: color-mix(in oklab, #ffffff 72%, var(--brand-cyan) 28%);
+  --faint: color-mix(in oklab, #ffffff 52%, var(--brand-cyan) 48%);
+
+  --accent: var(--brand-cyan);
+  --accent-ink: color-mix(in oklab, var(--brand-cyan) 76%, #ffffff 24%);
+  --accent-fg: var(--brand-deep);
+  --accent-soft: color-mix(in oklab, var(--brand-cyan) 18%, var(--brand-deep) 82%);
+
+  --copper: color-mix(in oklab, var(--brand-copper) 58%, #ffffff 42%);
+  --copper-soft: color-mix(in oklab, var(--brand-copper) 26%, var(--brand-deep) 74%);
+
+  --danger: color-mix(in oklab, var(--brand-copper) 52%, #ffffff 48%);
+  --danger-soft: color-mix(in oklab, var(--brand-copper) 28%, var(--brand-deep) 72%);
+  --warn: color-mix(in oklab, var(--brand-copper) 44%, #ffffff 56%);
+  --warn-soft: color-mix(in oklab, var(--brand-copper) 22%, var(--brand-deep) 78%);
+  --ok: color-mix(in oklab, var(--brand-cyan) 72%, #ffffff 28%);
+  --ok-soft: color-mix(in oklab, var(--brand-cyan) 18%, var(--brand-deep) 82%);
+
+  --graph-person: color-mix(in oklab, var(--brand-copper) 52%, #ffffff 48%);
+  --graph-system: var(--brand-cyan);
+  --graph-module: color-mix(in oklab, var(--brand-cyan) 62%, #ffffff 38%);
+  --graph-source: color-mix(in oklab, var(--brand-cyan) 45%, #ffffff 55%);
+  --graph-issue: color-mix(in oklab, var(--brand-copper) 40%, #ffffff 60%);
+  --graph-decision: color-mix(in oklab, var(--brand-cyan) 78%, #ffffff 22%);
+  --graph-drift: color-mix(in oklab, var(--brand-copper) 55%, #ffffff 45%);
+  --graph-premise: color-mix(in oklab, var(--brand-cyan) 50%, #ffffff 50%);
+  --graph-team: color-mix(in oklab, var(--brand-copper) 65%, var(--brand-cyan) 35%);
+  --graph-edge: color-mix(in oklab, var(--brand-cyan) 34%, var(--brand-deep) 66%);
+  --graph-label-bg: rgba(0, 35, 38, 0.88);
+  --graph-label: #eef7f8;
+
+  --scrollbar-thumb: color-mix(in oklab, var(--brand-cyan) 42%, var(--brand-deep) 58%);
+  --scrollbar-track: var(--bg);
+
   color-scheme: dark;
+  accent-color: var(--accent-ink);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-rail: var(--rail-bg);
+  --color-rail-surface: var(--rail-surface);
+  --color-rail-line: var(--rail-line);
+  --color-rail-fg: var(--rail-fg);
+  --color-rail-muted: var(--rail-muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
+  --color-copper: var(--copper);
+  --color-copper-soft: var(--copper-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
@@ -106,11 +168,18 @@ body {
 
 ::selection {
   background: var(--accent-soft);
+  color: var(--fg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 
 /* Rendered markdown (answers, previews, source bodies). */
@@ -135,7 +204,7 @@ body {
   margin: 0.25rem 0;
 }
 .prose-fencekeep li::marker {
-  color: var(--faint);
+  color: var(--accent-ink);
 }
 .prose-fencekeep strong {
   font-weight: 600;
@@ -177,13 +246,13 @@ body {
   background: transparent;
 }
 .prose-fencekeep blockquote {
-  border-left: 2px solid var(--line-strong);
+  border-left: 2px solid var(--accent);
   padding-left: 0.75rem;
   color: var(--muted);
   margin: 0.5rem 0;
 }
 .prose-fencekeep a {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-underline-offset: 2px;
 }
 .prose-fencekeep table {
@@ -196,13 +265,22 @@ body {
   padding: 0.3rem 0.5rem;
 }
 
-.scroll-thin::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.scroll-thin {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-.scroll-thin::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 8px;
+
+@supports not (scrollbar-color: auto) {
+  .scroll-thin::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 8px;
+  }
+  .scroll-thin::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 @keyframes fade-up {

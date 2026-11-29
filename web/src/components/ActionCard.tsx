@@ -27,7 +27,7 @@ export function ActionCard({ action, onChange, defaultOpen = false }: { action: 
   return (
     <Card className="p-4">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 rounded-lg bg-surface-2 p-1.5 text-muted">
+        <span className="mt-0.5 rounded-lg border border-accent/25 bg-accent-soft p-1.5 text-accent-ink">
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -57,7 +57,7 @@ export function ActionCard({ action, onChange, defaultOpen = false }: { action: 
         </div>
       )}
       {action.result_url && (
-        <a href={action.result_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">
+        <a href={action.result_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent-ink hover:underline">
           View on GitHub <ExternalLink className="h-3.5 w-3.5" />
         </a>
       )}

@@ -149,7 +149,7 @@ export function GraphView({ graph, theme, height = 420, highlight, focus }: Prop
   const lit = (id: string) => !highlight || highlight.size === 0 || highlight.has(id)
 
   return (
-    <div ref={wrap} className="relative w-full overflow-hidden rounded-xl border border-line bg-surface" style={{ height }}>
+    <div ref={wrap} className="relative w-full overflow-hidden rounded-xl border border-line-strong bg-surface bg-[radial-gradient(circle_at_top_right,var(--accent-soft),transparent_60%)]" style={{ height }}>
       {data.nodes.length === 0 ? (
         <div className="flex h-full items-center justify-center text-sm text-faint">Nothing to draw yet.</div>
       ) : (
@@ -245,7 +245,7 @@ function Legend() {
     ['Ticket/issue', '--graph-issue'],
   ]
   return (
-    <div className="pointer-events-none absolute bottom-2 left-2 flex flex-wrap gap-x-3 gap-y-1 rounded-md bg-surface/80 px-2 py-1 text-[10.5px] text-muted backdrop-blur">
+    <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex flex-wrap gap-x-3 gap-y-1 rounded-lg border border-line bg-surface/90 px-2.5 py-1.5 text-[10.5px] font-medium text-fg backdrop-blur">
       {items.map(([label, v]) => (
         <span key={label} className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full" style={{ background: `var(${v})` }} />

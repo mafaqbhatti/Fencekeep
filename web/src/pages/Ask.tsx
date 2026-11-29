@@ -134,33 +134,44 @@ function Welcome({ summary, workspaceName, onAsk }: { summary: WorkspaceSummary 
     { page: 'handoff', icon: UserRoundMinus, title: 'When someone leaves', text: 'What only they know, and who should take it over.' },
   ]
   return (
-    <div className="fade-up pt-6 sm:pt-12">
-      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">Ask why.</h1>
-      <p className="mt-2 text-[15px] text-muted">
-        {workspaceName} remembered as a graph
-        {summary && (
-          <>
-            {': '}
-            {plural(summary.people, 'person').replace('persons', 'people')}, {plural(summary.systems, 'system')}, {plural(summary.decisions, 'decision')} traced to their sources
-            {summary.from && summary.to ? `, ${summary.from.slice(0, 7)} to ${summary.to.slice(0, 7)}` : ''}.
-          </>
-        )}
-      </p>
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+    <div className="fade-up pt-4 sm:pt-8">
+      <div className="rounded-2xl border border-line bg-surface bg-[radial-gradient(circle_at_top_right,var(--accent-soft),transparent_60%)] p-6 shadow-[0_1px_2px_rgba(0,49,53,0.04)] sm:p-7">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
+          <Network className="h-3 w-3" /> Graph-grounded reasoning
+        </span>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">Ask why.</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+          {workspaceName} remembered as a graph
+          {summary && (
+            <>
+              {': '}
+              {plural(summary.people, 'person').replace('persons', 'people')}, {plural(summary.systems, 'system')}, {plural(summary.decisions, 'decision')} traced to their sources
+              {summary.from && summary.to ? `, ${summary.from.slice(0, 7)} to ${summary.to.slice(0, 7)}` : ''}.
+            </>
+          )}
+        </p>
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {flows.map((f) => (
-          <a key={f.page} href={href(f.page)} className="group rounded-xl border border-line bg-surface p-4 transition hover:border-line-strong">
-            <f.icon className="h-5 w-5 text-accent" />
-            <p className="mt-3 text-sm font-medium text-fg">{f.title}</p>
+          <a key={f.page} href={href(f.page)} className="group rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/60">
+            <span className="inline-flex rounded-lg border border-accent/25 bg-accent-soft p-2 text-accent-ink transition group-hover:bg-accent group-hover:text-accent-fg">
+              <f.icon className="h-4 w-4" />
+            </span>
+            <p className="mt-3 text-sm font-semibold text-fg">{f.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-muted">{f.text}</p>
           </a>
         ))}
       </div>
       {summary && summary.suggestions.length > 0 && (
-        <div className="mt-8">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">Try asking</p>
+        <div className="mt-7">
+          <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-accent-ink">Try asking</p>
           <div className="flex flex-wrap gap-2">
             {summary.suggestions.map((s) => (
-              <button key={s} onClick={() => onAsk(s)} className="rounded-full border border-line bg-surface px-3 py-1.5 text-left text-sm text-fg transition hover:border-accent hover:text-accent">
+              <button
+                key={s}
+                onClick={() => onAsk(s)}
+                className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-left text-sm text-fg transition hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
+              >
                 {s}
               </button>
             ))}
@@ -226,7 +237,7 @@ function TurnView({ turn, theme }: { turn: Turn; theme: Theme }) {
             <ol className="relative space-y-3 border-l border-line pl-5">
               {s.trace!.map((t, i) => (
                 <li key={t.n} className="fade-up relative" style={{ animationDelay: `${i * 140}ms` }}>
-                  <span className="absolute -left-[29px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-white">{t.n}</span>
+                  <span className="absolute -left-[29px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-fg">{t.n}</span>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-fg">{t.title}</span>
                     {t.count != null && <Badge>{t.count}</Badge>}
@@ -296,11 +307,11 @@ function TurnView({ turn, theme }: { turn: Turn; theme: Theme }) {
 function SourceCard({ c, active }: { c: Citation; active: boolean }) {
   const link = sourceHref(c.uid, c.url)
   return (
-    <Card className={cx('p-3 transition', active && 'border-accent')}>
+    <Card className={cx('p-3 transition', active && 'border-accent ring-1 ring-accent/35')}>
       <a href={link.href} target={link.external ? '_blank' : undefined} rel="noreferrer" className="flex items-start gap-2.5">
-        <span className="mt-0.5 rounded-md bg-accent-soft px-1.5 font-mono text-[10.5px] font-semibold text-accent">{c.ref}</span>
+        <span className="mt-0.5 rounded-md border border-accent/25 bg-accent-soft px-1.5 font-mono text-[10.5px] font-semibold text-accent-ink">{c.ref}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm text-fg hover:underline">{c.title}</span>
+          <span className="block text-sm font-medium text-fg hover:underline">{c.title}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-faint">
             <Badge>{kindLabel(c.kind)}</Badge>
             {c.date}
@@ -308,8 +319,8 @@ function SourceCard({ c, active }: { c: Citation; active: boolean }) {
         </span>
       </a>
       {c.quote && (
-        <blockquote className="mt-2 flex gap-2 border-l-2 border-accent/50 pl-2.5 text-[13px] leading-relaxed text-muted">
-          <Quote className="mt-0.5 h-3 w-3 shrink-0 text-faint" />
+        <blockquote className="mt-2 flex gap-2 border-l-2 border-accent/60 pl-2.5 text-[13px] leading-relaxed text-muted">
+          <Quote className="mt-0.5 h-3 w-3 shrink-0 text-accent-ink" />
           {c.quote}
         </blockquote>
       )}
@@ -330,6 +341,8 @@ function Composer({ busy, onAsk, onStop }: { busy: boolean; onAsk: (q: string) =
     <div className="sticky bottom-0 border-t border-line bg-bg/90 backdrop-blur">
       <form onSubmit={submit} className="mx-auto flex w-full max-w-3xl items-end gap-2 px-5 py-4 sm:px-8">
         <textarea
+          id="ask-question"
+          name="question"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -341,14 +354,14 @@ function Composer({ busy, onAsk, onStop }: { busy: boolean; onAsk: (q: string) =
           rows={1}
           placeholder="Ask why, who knows, or what breaks…"
           aria-label="Question"
-          className="max-h-40 min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line bg-surface px-4 py-3 text-[15px] text-fg placeholder:text-faint focus:border-accent focus:outline-none"
+          className="max-h-40 min-h-[2.75rem] flex-1 resize-y rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] text-fg placeholder:text-faint transition focus:border-accent focus:outline-none"
         />
         {busy ? (
-          <button type="button" onClick={onStop} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-fg hover:bg-surface-2" aria-label="Stop">
+          <button type="button" onClick={onStop} className="grid h-11 w-11 place-items-center rounded-xl border border-line-strong bg-surface text-fg hover:border-copper hover:text-copper" aria-label="Stop">
             <Square className="h-4 w-4" />
           </button>
         ) : (
-          <button type="submit" disabled={!q.trim()} className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-fg transition disabled:opacity-40" aria-label="Ask">
+          <button type="submit" disabled={!q.trim()} className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-fg shadow-xs transition hover:brightness-105 disabled:opacity-40" aria-label="Ask">
             <ArrowUp className="h-5 w-5" />
           </button>
         )}

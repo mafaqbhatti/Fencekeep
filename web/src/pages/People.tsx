@@ -34,7 +34,7 @@ function PeopleList() {
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
           {data?.items.map((p) => (
-            <a key={p.handle} href={href('people', p.handle)} className="flex gap-3 rounded-xl border border-line bg-surface p-3.5 transition hover:border-line-strong">
+            <a key={p.handle} href={href('people', p.handle)} className="flex gap-3 rounded-xl border border-line bg-surface p-3.5 transition hover:border-accent/55">
               <Avatar handle={p.handle} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-fg">{p.name ?? p.handle}</p>
