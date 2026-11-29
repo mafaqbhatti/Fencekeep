@@ -421,7 +421,7 @@ uv run fencekeep serve --reload          # API on :8000
 cd ../web && npm install && npm run dev   # UI on :5173 (proxies /api -> :8000)
 ```
 
-**Quality checks:** `uv run pytest`, `uv run ruff check`, `uv run mypy` (`backend/`), and `npm run lint && npm run build` (`web/`). Regenerate the sketch diagram with `node docs/diagram.mjs` (requires `roughjs@4.6.6`).
+**Quality checks:** `uv run pytest`, `uv run ruff check`, `uv run mypy` (`backend/`), and `npm run lint && npm run build` (`web/`). Architectural diagrams live in [`docs/architecture-light.svg`](docs/architecture-light.svg) and [`docs/architecture.png`](docs/architecture.png).
 
 ### Free-Tier Model Chains & FalkorDB Notes
 

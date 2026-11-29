@@ -304,7 +304,7 @@ def demo(
     sample: Annotated[str, typer.Option(help="Sample company workspace to import alongside GitHub.")] = "workspaces/orbiton",
     rebuild: Annotated[bool, typer.Option(help="Rebuild from raw data by replaying cached model responses instead of restoring the graphs.")] = False,
 ) -> None:
-    """One command for judges: restore the demo workspaces exactly as the live site has them (no keys needed)."""
+    """Restore the demo workspaces exactly as the live site serves them (no keys needed)."""
     from fencekeep.derive.expertise import derive_collaboration, derive_expertise
     from fencekeep.extract.drift import run_drift
     from fencekeep.extract.pipeline import run_extraction
