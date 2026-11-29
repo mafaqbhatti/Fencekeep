@@ -16,7 +16,7 @@ Engineering teams rarely lose their code — they lose the **context behind it**
 
 **Fencekeep** ingests engineering activity (GitHub, Slack, Jira/Linear, ADRs, postmortems, runbooks, and org charts) into a multi-tenant **FalkorDB** knowledge graph. Every answer traces real graph relationships, backs claims with **code-verified verbatim quotes**, flags outdated assumptions (**drift**), and gates external writes behind human approval.
 
-![How Fencekeep works: sources are imported into a FalkorDB graph, AI extracts decisions with verified quotes, and graph tools power the agent, the web app, MCP and approved actions](docs/architecture.svg)
+![How Fencekeep works: sources are imported into a FalkorDB graph, AI extracts decisions with verified quotes, and graph tools power the agent, the web app, MCP and approved actions](docs/architecture-light.svg)
 
 **Contents:** [Capabilities](#core-capabilities) · [Evaluation](#evaluation-benchmarks) · [Quick Start](#quick-start-no-keys-needed) · [Architecture](#architecture--pipelines) · [Data Model](#graph-data-model) · [MCP & OKF](#mcp-server--okf-export) · [Deployment](#deployment) · [Development](#development)
 
