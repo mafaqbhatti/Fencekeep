@@ -14,34 +14,36 @@ function readSaved(): Theme | null {
 }
 
 function initial(): Theme {
-  return readSaved() ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  return readSaved() ?? 'light'
 }
 
 export function useTheme(): [Theme, () => void] {
   const [theme, setTheme] = useState<Theme>(initial)
-  const [manual, setManual] = useState<boolean>(() => readSaved() !== null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    if (!manual) return
-    try {
-      localStorage.setItem(KEY, theme)
-    } catch {
-      /* storage unavailable */
-    }
-  }, [theme, manual])
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+    if (meta) meta.content = theme
+  }, [theme])
 
   useEffect(() => {
-    if (manual || !window.matchMedia) return
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = (e: MediaQueryListEvent) => setTheme(e.matches ? 'dark' : 'light')
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [manual])
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY) setTheme(e.newValue === 'dark' ? 'dark' : 'light')
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   const toggle = () => {
-    setManual(true)
-    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+    setTheme((prev) => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark'
+      try {
+        localStorage.setItem(KEY, next)
+      } catch {
+        /* storage unavailable */
+      }
+      return next
+    })
   }
 
   return [theme, toggle]

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/fencekeep.svg?v=2" />
     <link rel="shortcut icon" type="image/svg+xml" href="/fencekeep.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,11 +10,10 @@
     <title>Fencekeep</title>
     <script>
       try {
-        var t = localStorage.getItem('fencekeep.theme');
-        if (t !== 'light' && t !== 'dark') {
-          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
+        var t = localStorage.getItem('fencekeep.theme') === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.content = t;
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
