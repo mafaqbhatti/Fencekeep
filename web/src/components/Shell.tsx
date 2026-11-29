@@ -39,7 +39,7 @@ export function Shell({ route, theme, onToggleTheme, health, healthError, worksp
   const sidebar = (
     <nav className="flex h-full flex-col gap-1 p-3.5 text-rail-fg" aria-label="Main">
       <a href={href('ask')} className="mb-4 flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-rail-surface/60" onClick={() => setOpen(false)}>
-        <img src="/fencekeep.svg" alt="" className="h-8 w-8 rounded-lg ring-1 ring-rail-line" />
+        <img src="/fencekeep.svg?v=2" alt="" className="h-8 w-8 rounded-lg ring-1 ring-rail-line" />
         <div className="min-w-0">
           <span className="block text-[15px] font-semibold leading-tight tracking-tight text-rail-fg">Fencekeep</span>
           <span className="block text-[10.5px] font-medium tracking-wide text-accent">Company Brain</span>
@@ -138,7 +138,7 @@ export function Shell({ route, theme, onToggleTheme, health, healthError, worksp
             <button onClick={() => setOpen((o) => !o)} className="rounded-md p-1.5 text-rail-muted hover:bg-rail-surface hover:text-rail-fg" aria-label="Menu">
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <img src="/fencekeep.svg" alt="" className="h-6 w-6 rounded-md ring-1 ring-rail-line" />
+            <img src="/fencekeep.svg?v=2" alt="" className="h-6 w-6 rounded-md ring-1 ring-rail-line" />
             <span className="font-semibold tracking-tight">Fencekeep</span>
           </div>
           <button
